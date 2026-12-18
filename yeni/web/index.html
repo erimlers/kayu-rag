@@ -25,18 +25,36 @@
   </header>
   <div id="akis" tabindex="-1">
     <section id="giris">
-      <h1>Yönetmelikte ne yazıyor?</h1>
-      <p>Sorunu günlük dille yaz. Cevap, dayandığı maddeyle birlikte gelir; numaraya tıkla, kendin oku.</p>
+      <div class="tanitim">
+        <div>
+          <h1>Yönetmelikte ne yazıyor?</h1>
+          <p>Sorunu günlük dille yaz. Cevap, dayandığı maddeyle birlikte gelir; numaraya tıkla, kendin oku.</p>
+          <p id="kapsam"></p>
+        </div>
+        <figure>
+          <div class="soru">Kaç gün gelmezsem kalırım?</div>
+          <blockquote><b>Madde 21</b> (1) <mark>Öğrencilerin teorik derslere %70, uygulamalı derslere %80 oranında devam etmeleri zorunludur.</mark></blockquote>
+          <figcaption>Cevabın dayandığı cümle belgede böyle işaretlenir.</figcaption>
+        </figure>
+      </div>
+      <h2>Bir konu seç</h2>
+      <div id="konular" role="group" aria-label="Konular"></div>
       <div id="ornekler"></div>
     </section>
     <div id="mesajlar" aria-live="polite"></div>
   </div>
+  <div id="uyari" role="alert" hidden>
+    <p>Sorunda kişisel bilgi olabilir (kimlik no, telefon veya e-posta). Cevap için sorun Google Gemini'ye gönderilir.</p>
+    <button id="uDuzenle" class="dolu" type="button">Düzenle</button>
+    <button id="uGonder" class="sade" type="button">Yine de gönder</button>
+  </div>
   <form id="form">
     <label for="soru" class="gizli">Sorun</label>
     <textarea id="soru" rows="1" maxlength="500" placeholder="Sorunu yaz"></textarea>
+    <span id="sayac" aria-live="polite"></span>
     <button id="gonder" class="dolu" type="submit">Sor</button>
   </form>
-  <small>Öğrenci projesidir, resmî bağlayıcılığı yoktur. Önemli işlemlerde Öğrenci İşleri'ne danış.</small>
+  <small>Öğrenci projesidir, resmî bağlayıcılığı yoktur. Soruların Google Gemini'ye gönderilir, kişisel bilgi yazma.</small>
 </main>
 
 <aside id="kaynak" aria-label="Kaynak madde" hidden>
@@ -51,6 +69,7 @@
   <input id="bAra" type="search" placeholder="Belge ara" aria-label="Belge ara">
   <ul id="bListe"></ul>
 </dialog>
+<div id="bildirim" role="status" aria-live="polite"></div>
 <script src="uygulama.js"></script>
 </body>
 </html>
