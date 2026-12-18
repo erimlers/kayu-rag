@@ -120,7 +120,7 @@ kayu-rag/
 │   └── test_cevap.py      Cevap testi
 ├── data/                  19 resmî PDF
 ├── eval/                  Test soruları
-└── docs/                  README görselleri
+└── docs/                  README tanıtım GIF'i
 ```
 
 Kalan dosyalar (`mini_rag.py`, `src/`, `web/`, `config/`, `run.sh`) projenin ilk sürümüdür, karşılaştırma için duruyor.
