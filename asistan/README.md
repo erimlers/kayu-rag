@@ -1,6 +1,6 @@
 # KAYÜ Mevzuat Asistanı: nasıl çalışır?
 
-Öğrencinin sorusunu 19 resmi belgede arar, bulduğu maddelere dayanarak cevap yazar ve dayandığı cümleyi gösterir. Bu yönteme **RAG** denir: önce *bul*, sonra *cevapla*.
+Öğrencinin sorusunu 20 resmi belgede arar, bulduğu maddelere dayanarak cevap yazar ve dayandığı cümleyi gösterir. Bu yönteme **RAG** denir: önce *bul*, sonra *cevapla*.
 
 ## Bir sorunun yolculuğu
 
@@ -67,6 +67,8 @@ Doğru sayfanın bulunma oranı. "Eski", projenin [ilk sürümüdür](https://gi
 | dev (40) | %62,5 / %72,5 | %92,5 / %92,5 | %97,5 / %97,5 |
 | noisy, kısa ve bozuk (60) | %76,7 / %71,7 | %90,0 / %93,3 | %95,0 / %98,3 |
 | test_locked (80) | %96,2 / %87,5 | %100 / %100 | %100 / %100 |
+
+**20. belge eklendikten sonra (19 Aralık 2026):** Pedagojik Formasyon Esasları eklenip arama yeniden ölçüldü. İlk 3 ve ilk 6 oranları üç sette de aynı kaldı. İlk 1'de noisy %71,7'den %70,0'a indi, test_locked %87,5'ten %88,8'e çıktı; ikisi de birer soruluk fark. Yeni belge için yazılan 6 soruda (`eval/formasyon.json`) doğru sayfa 5 soruda ilk 3'te, 6 soruda ilk 6'da.
 
 Yazılan cevapların puanı (hiçbir cevabı, onu yazan model puanlamadı):
 

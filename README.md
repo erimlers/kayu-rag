@@ -13,7 +13,7 @@ Kayseri Üniversitesi öğrencilerinin yönetmelik ve yönergelerle ilgili sorul
 
 ## Bu proje ne işe yarar?
 
-"Kaç gün gelmezsem kalırım?" gibi basit bir sorunun cevabı, 19 belge ve 134 sayfa arasında tek bir maddede yazar. Öğrencinin önce doğru belgeyi, sonra doğru maddeyi bulması, ardından da resmî dili çözmesi gerekir.
+"Kaç gün gelmezsem kalırım?" gibi basit bir sorunun cevabı, 20 belge ve 141 sayfa arasında tek bir maddede yazar. Öğrencinin önce doğru belgeyi, sonra doğru maddeyi bulması, ardından da resmî dili çözmesi gerekir.
 
 Mevzuat Asistanı bunu tek adıma indirir:
 
@@ -95,6 +95,7 @@ Bu sayıları okurken:
 - İlk iki seti Gemini'nin cevabı yazmayan bir modeli, son iki seti Claude puanladı. Setler bu yüzden birbiriyle birebir kıyaslanamaz.
 - Son satır, bu 30 soruya bakılarak yapılan düzeltmeden sonraki sonuçtur; öncesinde %76,7 idi. Diğer satırlar düzeltmeden önce ölçüldü.
 - Kilitli set, projenin önceki sürümünde de kullanılmıştı. Yeni sorularda sonuç daha düşük çıkabilir.
+- Tablo 19 belgeyle ölçüldü. 19 Aralık'ta Pedagojik Formasyon Esasları eklendikten sonra arama yeniden ölçüldü, ilk 3 oranları değişmedi. Cevaplar yeniden ölçülmedi.
 
 Hatalı cevapların listesi ve önceki sürümle karşılaştırma [asistan/README.md](asistan/README.md#ölçülen-başarı-18-aralık-2026) içinde.
 
@@ -102,7 +103,7 @@ Hatalı cevapların listesi ve önceki sürümle karşılaştırma [asistan/READ
 
 - **Yakın konuda yanılabilir.** Cevap belgelerde yoksa nadiren de olsa bunu söylemek yerine benzer bir kuralı anlatabilir.
 - **Alıntı gerçektir, yorum hatalı olabilir.** Kontrol, cümlenin belgede geçtiğini kanıtlar; doğru yorumlandığını kanıtlamaz. Karar vermeden maddeyi oku.
-- **Yalnızca bu 19 belgeyi bilir.** Akademik takvimi, ücretleri ve bölümlere özel kuralları bilmez.
+- **Yalnızca bu 20 belgeyi bilir.** Akademik takvimi, ücretleri, 2547 sayılı Kanun'u ve bölümlere özel kuralları bilmez.
 - **Sorular Google Gemini'ye gönderilir.** Kişisel bilgi yazma. Sohbet geçmişi yalnızca kendi tarayıcında saklanır.
 - **Ücretsiz Gemini kotası sınırlıdır.** Kota dolarsa yedek modele geçilir; o da dolarsa beklemek gerekir.
 
@@ -119,7 +120,7 @@ kayu-rag/
 │   ├── web/               Arayüz (HTML, CSS, JavaScript)
 │   ├── test.py            Arama testi
 │   └── test_cevap.py      Cevap testi
-├── data/                  19 resmî PDF
+├── data/                  20 resmî PDF
 ├── eval/                  Test soruları
 └── docs/                  README tanıtım GIF'i
 ```
@@ -134,7 +135,7 @@ python3 asistan/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini ko
 ```
 
 <details>
-<summary><b>Taranan 19 belge</b></summary>
+<summary><b>Taranan 20 belge</b></summary>
 
 **Yönetmelikler (3)**
 
@@ -142,7 +143,7 @@ python3 asistan/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini ko
 - Lisansüstü Eğitim ve Öğretim Yönetmeliği (24 sayfa)
 - YÖK Yatay Geçiş, Çift Anadal ve Yan Dal Yönetmeliği (13 sayfa)
 
-**Yönerge ve esaslar (16)**
+**Yönerge ve esaslar (17)**
 
 - AKTS Uygulama Yönergesi (4 sayfa)
 - Azami Öğrenim Süresi Sonunda Mezun Olamayanlar Esasları (6 sayfa)
@@ -158,6 +159,7 @@ python3 asistan/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini ko
 - Ders Muafiyeti ve İntibak İşlemleri Yönergesi (4 sayfa)
 - Yabancı Dil ve Bilgisayar Muafiyet Sınavları Esasları (5 sayfa)
 - Önceki Öğrenmelerin Tanınması Esasları (3 sayfa)
+- Pedagojik Formasyon Eğitimi Esasları (7 sayfa)
 - Seçmeli Dersler Yönergesi (3 sayfa)
 - Yaz Okulu Eğitim Öğretim Yönergesi (3 sayfa)
 
