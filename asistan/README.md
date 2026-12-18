@@ -41,26 +41,26 @@ pip install -r requirements.txt
 `.env` dosyasına `GEMINI_API_KEY=...` satırını ekle. Sonra bir kez indeksle:
 
 ```bash
-python3 yeni/indeksle.py
+python3 asistan/indeksle.py
 ```
 
 Sunucuyu aç, tarayıcıda http://127.0.0.1:8000 adresine git:
 
 ```bash
-python3 yeni/sunucu.py
+python3 asistan/sunucu.py
 ```
 
 ## Denemelerle öğren
 
 ```bash
-python3 yeni/ara.py "devamsızlık sınırı"
+python3 asistan/ara.py "devamsızlık sınırı"
 ```
 
 Aynı soru için dört aşamanın sonucunu alt alta gösterir. Hangi aşamanın neyi düzelttiğini görürsün.
 
 ## Ölçülen başarı (18 Aralık 2026)
 
-Doğru sayfanın bulunma oranı, eski sistemle karşılaştırmalı:
+Doğru sayfanın bulunma oranı. "Eski", projenin [ilk sürümüdür](https://github.com/erimlers/kayu-rag/tree/28ba4eb):
 
 | Soru seti | İlk1 eski / yeni | İlk3 eski / yeni | İlk6 eski / yeni |
 |---|---|---|---|

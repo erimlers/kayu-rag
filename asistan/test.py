@@ -3,7 +3,7 @@
 İlk1 / İlk3 / İlk6 = doğru sayfanın ilk 1 / 3 / 6 farklı sayfa içinde olma yüzdesi.
 Ayarlar yalnızca dev ve noisy setlerine bakılarak yapılır. --kilitli, en sonda bir kez çalıştırılır.
 
-Çalıştır:  python3 yeni/test.py [--kilitli] [--ceviri]
+Çalıştır:  python3 asistan/test.py [--kilitli] [--ceviri]
 --ceviri: test_cevap.py'nin sakladığı Gemini çevirilerini de kullanır (4. adım dahil).
 """
 import json

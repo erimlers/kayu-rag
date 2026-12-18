@@ -39,8 +39,8 @@ cp .env.example .env
 `.env` dosyasını açıp `GEMINI_API_KEY` satırına anahtarını yaz. Sonra belgeleri bir kez indeksle ve siteyi başlat:
 
 ```bash
-python3 yeni/indeksle.py
-python3 yeni/sunucu.py
+python3 asistan/indeksle.py
+python3 asistan/sunucu.py
 ```
 
 Tarayıcıda http://127.0.0.1:8000 adresini aç. İlk çalıştırmada arama modelleri indirildiği için biraz bekleyebilirsin.
@@ -75,7 +75,7 @@ flowchart TD
 | **Cevap** | Gemini, yapılandırılmış JSON çıktısı | Cevap ile alıntı birbirinden ayrı gelir |
 | **Alıntı kontrolü** | Kod her alıntıyı belge metninde arar, sayfayı kendisi bulur | Yapay zekânın uydurduğu kaynak ekrana çıkmaz |
 
-Hazır bir RAG çatısı veya vektör veritabanı kullanılmaz; her adım okunabilir, sade Python koduyla yazılmıştır. Kodu adım adım öğrenmek için: [yeni/README.md](yeni/README.md).
+Hazır bir RAG çatısı veya vektör veritabanı kullanılmaz; her adım okunabilir, sade Python koduyla yazılmıştır. Kodu adım adım öğrenmek için: [asistan/README.md](asistan/README.md).
 
 ## Ne kadar başarılı?
 
@@ -96,7 +96,7 @@ Bu sayıları okurken:
 - Son satır, bu 30 soruya bakılarak yapılan düzeltmeden sonraki sonuçtur; öncesinde %76,7 idi. Diğer satırlar düzeltmeden önce ölçüldü.
 - Kilitli set, projenin önceki sürümünde de kullanılmıştı. Yeni sorularda sonuç daha düşük çıkabilir.
 
-Hatalı cevapların listesi ve önceki sürümle karşılaştırma [yeni/README.md](yeni/README.md#ölçülen-başarı-18-aralık-2026) içinde.
+Hatalı cevapların listesi ve önceki sürümle karşılaştırma [asistan/README.md](asistan/README.md#ölçülen-başarı-18-aralık-2026) içinde.
 
 ## Sınırları
 
@@ -110,7 +110,7 @@ Hatalı cevapların listesi ve önceki sürümle karşılaştırma [yeni/README.
 
 ```text
 kayu-rag/
-├── yeni/                  Uygulama
+├── asistan/               Uygulama
 │   ├── parcala.py         PDF'leri maddelere ve parçalara böler
 │   ├── indeksle.py        Parçaları vektöre çevirip kaydeder
 │   ├── ara.py             Vektör, BM25, RRF ve reranker ile arar
@@ -124,13 +124,13 @@ kayu-rag/
 └── docs/                  README tanıtım GIF'i
 ```
 
-Kalan dosyalar (`mini_rag.py`, `src/`, `web/`, `config/`, `run.sh`) projenin ilk sürümüdür, karşılaştırma için duruyor.
+Projenin ilk sürümü [git geçmişinde](https://github.com/erimlers/kayu-rag/tree/28ba4eb) duruyor.
 
 ## Testler
 
 ```bash
-python3 yeni/test.py                # arama doğru sayfayı buluyor mu?
-python3 yeni/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini kotası kullanır)
+python3 asistan/test.py                # arama doğru sayfayı buluyor mu?
+python3 asistan/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini kotası kullanır)
 ```
 
 <details>

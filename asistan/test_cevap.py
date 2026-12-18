@@ -5,8 +5,8 @@
 - Servis hatası alan soru sessizce atılmaz, raporda görünür.
 - Sonuçlar db/test_*.json içinde saklanır; test yarıda kalırsa kaldığı yerden sürer.
 
-Çalıştır:  python3 yeni/test_cevap.py dev noisy
-           python3 yeni/test_cevap.py test_locked --puanlayan=gemini-4-helium
+Çalıştır:  python3 asistan/test_cevap.py dev noisy
+           python3 asistan/test_cevap.py test_locked --puanlayan=gemini-4-helium
 """
 import json
 import sys
