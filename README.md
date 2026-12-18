@@ -1,139 +1,34 @@
 # KAYÜ Mevzuat Asistanı
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.100%2B-009688.svg)](https://fastapi.tiangolo.com/)
-[![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_Store-orange.svg)](https://www.trychroma.com/)
-[![Sentence-Transformers](https://img.shields.io/badge/Sentence--Transformers-E5_%2B_Cross--Encoder-yellow.svg)](https://www.sbert.net/)
-[![Gemini API](https://img.shields.io/badge/Google_Gemini-API-8E75B2.svg)](https://ai.google.dev/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-lightgrey.svg)](LICENSE)
+Kayseri Üniversitesi öğrencilerinin yönetmelik ve yönergelerle ilgili sorularını, **resmî belgedeki maddeyi göstererek** cevaplayan yapay zekâ asistanı.
 
-Kayseri Üniversitesi (KAYÜ) Senatosu tarafından yayımlanan 19 resmi yönetmelik ve yönerge üzerinde çalışan; madde-duyarlı parçalama, hibrit arama (BM25 + Vektör), Cross-Encoder yeniden sıralama ve Google Gemini SSE akışı ile kaynak atıflı yanıt üreten mevzuat danışmanı.
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
+![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-lightgrey)](LICENSE)
 
-> **Not:** Bu proje akademik/öğrenci amaçlı bir prototiptir. Yalnızca indekslenen 19 resmi PDF belgesini referans alır ve resmi bağlayıcılığı yoktur; resmi işlemlerde Kayseri Üniversitesi Öğrenci İşleri Daire Başkanlığı ve ilgili birimlerin kararları esastır.
+![Öğrenci çift anadal ortalamasını soruyor, asistan cevabı yazıyor ve dayandığı cümleyi yönergede işaretliyor](docs/demo.gif)
 
----
+> Bu bir öğrenci projesidir, resmî bağlayıcılığı yoktur. Önemli işlemlerde Öğrenci İşleri'ne danışın.
 
-## Kapsam (19 Resmi Belge)
+## Bu proje ne işe yarar?
 
-**Yönetmelikler (3)**
-1. Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği (12 sayfa)
-2. Lisansüstü Eğitim ve Öğretim Yönetmeliği (24 sayfa)
-3. YÖK Kurumlar Arası ve Kurum İçi Yatay Geçiş, ÇAP ve Yandal Yönetmeliği (13 sayfa)
+"Kaç gün gelmezsem kalırım?" gibi basit bir sorunun cevabı, 19 belge ve 134 sayfa arasında tek bir maddede yazar. Öğrencinin önce doğru belgeyi, sonra doğru maddeyi bulması, ardından da resmî dili çözmesi gerekir.
 
-**Senato Yönergeleri ve Usul Esasları (16)**
-4. Kurum İçi Yatay Geçiş, Çift Anadal (ÇAP) ve Yandal Yönergesi (8 sayfa)
-5. Yaz Okulu Yönergesi (3 sayfa)
-6. Ön Lisans ve Lisans Sınav ve Başarı Değerlendirme Yönergesi (9 sayfa)
-7. Ders Muafiyeti ve İntibak İşlemleri Yönergesi (4 sayfa)
-8. Öğrenci Haklı ve Geçerli Nedenler Yönergesi (4 sayfa)
-9. Azami Öğrenim Süresi Sonunda Mezun Olamayanlar Yönergesi (6 sayfa)
-10. İşletmede Mesleki Eğitim Yönergesi (7 sayfa)
-11. Ön Lisans ve Lisans Düzeyinde Uygulamalı Eğitimler Yönergesi (10 sayfa)
-12. AKTS Kredilendirme Yönergesi (4 sayfa)
-13. Bologna Süreci Uyum Yönergesi (3 sayfa)
-14. Özel Öğrenci Yönergesi (4 sayfa)
-15. Yabancı Uyruklu Öğrenci Başvuru ve Kayıt Yönergesi (7 sayfa)
-16. Mikro Yeterlilik Yönergesi (5 sayfa)
-17. Yabancı Dil Muafiyet Sınavları Yönergesi (5 sayfa)
-18. Önceki Öğrenmelerin Tanınması Yönergesi (3 sayfa)
-19. Üniversite Seçmeli Dersler Yönergesi (3 sayfa)
+Mevzuat Asistanı bunu tek adıma indirir:
 
----
+1. **Sorunu günlük dille sorarsın.** "ff alırsam ne olur" gibi kısa ve eksik yazılmış sorular da olur.
+2. **Sade bir cevap alırsın.** Her kuralın yanında kaynak numarası bulunur.
+3. **Kaynağı görürsün.** Numaraya tıklayınca ilgili madde açılır, cevabın dayandığı cümle işaretlenir. İstersen PDF'in kendisini açarsın.
 
-## Sistem Mimarisi
+Cevap belgelerde yoksa bunu söyler. Önceki soruyu da hatırlar; "peki yüksek lisansta?" diye devam edebilirsin.
 
-Harici orkestrasyon çerçeveleri yerine hafif ve denetlenebilir saf Python boru hattı kullanılmıştır; tüm retrieval parametreleri [config/retrieval.yaml](config/retrieval.yaml) üzerinden yönetilir.
+**Sorulabilecek konular:** sınav ve not, devam ve kayıt, yatay geçiş, çift anadal ve yan dal, staj ve iş yeri eğitimi, yaz okulu, muafiyet, yüksek lisans ve doktora.
 
-- **Madde-Duyarlı Parçalama ve Üst Bilgi Temizliği (`mini_rag.py`):** Tekrarlayan sayfa başlığı ve kalite yönetim tabloları ayıklanır; metinler `MADDE` sınırlarına duyarlı şekilde bölünür ve her parçanın başına `[Belge Adı | Konu (MADDE X)]` bağlam etiketi eklenir.
-- **Hibrit Arama ve RRF (`mini_rag.py`):** Türkçe ASCII normalizasyonlu + `#stem5` morfolojik köklü BM25 ile yoğun vektör araması (`intfloat/multilingual-e5-base` + ChromaDB) Reciprocal Rank Fusion (`k=30`) ile birleştirilir.
-- **Koşullu Sorgu Yeniden Yazımı (`src/query_rewrite.py`):** Kısa, devrik veya düşük eşleşmeli sorgular kural uydurmadan resmi mevzuat terimlerine çevrilir, öğrenim düzeyi (`onlisans_lisans` / `lisansustu` / `genel`) belirlenir ve sonuçlar önbelleklenir.
-- **Cross-Encoder Yeniden Sıralama (`mini_rag.py`):** İlk aday havuzu (`candidate_pool=20`) `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` modeliyle yeniden skorlanır, RRF skoruyla harmanlanır (`rrf_blend_weight=0.35`) ve sayfa bazında tekilleştirilir.
-- **Hızlı Gemini SSE Akışı ve Atıf Doğrulama (`src/generate.py`):** Sunucu açılışında modeller ısıtılır (`warmup`); devre kesicili, paralel yedekli (hedged) akış ve bellek içi yanıt önbelleği ile düşük gecikmeli yanıt üretilir. Üretilen yanıttaki `[belge.pdf, s.X]` atıfları `citation_audit` ile bağlamdaki gerçek sayfalara karşı doğrulanır.
+## Kurulum
 
-```mermaid
-flowchart TD
-    A[Öğrenci Sorusu] --> B[Yerel Vektör + BM25 İlk Tarama]
-    B --> C{Kısa veya Düşük Güven?}
-    C -- Evet --> D[Koşullu Sorgu Yeniden Yazımı]
-    C -- Hayır --> E[RRF Birleştirme k=30]
-    D --> E
-    E --> F[Cross-Encoder Reranker]
-    F --> G[İlk 6 Sayfa Bağlamı]
-    G --> H[Gemini SSE Akışı + Devre Kesici]
-    H --> I[Atıf Doğrulama ve Kaynak Filtresi]
-    I --> J[Web Sohbet Arayüzü]
-```
+Python 3.10 veya üstü ve ücretsiz bir [Gemini API anahtarı](https://aistudio.google.com/) gerekir.
 
----
-
-## Değerlendirme Sonuçları (Faz 6)
-
-Veri sızıntısını önlemek için geliştirme seti (`eval/dev.json`) dışında, 19 PDF belgeden bağımsız ve SHA-256 ile kilitlenmiş üç test seti kullanılmıştır (`eval/sonuclar.md`):
-
-| Veri Seti | Soru | Hit@1 | Hit@3 | Hit@5 | MRR | E2E Doğru+Kısmen | Geçerli Atıf | Gereksiz Abstention |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Kilitli Test Seti** (`eval/test_locked.json`) | 80 | **%96.2** | **%100.0** | **%100.0** | **0.981** | **%100.0** | **%98.7** | **%0.0** |
-| **Kısa / Gürültülü Set** (`eval/noisy.json`) | 60 | **%76.7** | **%90.0** | **%93.3** | **0.832** | **%94.6** | **%94.6** | **%0.0** |
-| **Geliştirme Seti** (`eval/dev.json`) | 40 | %62.5 | %92.5 | %97.5 | 0.760 | %83.3 | %97.2 | %2.8 |
-
-- **Kapsam Dışı / Cevapsız Sorularda Çekimserlik (`eval/unanswerable.json`, n=30):** **%93.3** (28/30, %95 GA: %83.3–%100.0).
-- **Sınırlılıklar:** Sistem yalnızca 19 genel senato belgesini kapsar; bölüm bazlı müfredat detayları, güncel akademik takvim/duyurular ve harç tutarları kapsam dışıdır.
-
----
-
-## Web Arayüzü
-
-- **Sohbet Geçmişi ve Yan Panel:** Önceki görüşmeleri tarayıcıda saklar, tek tıkla geri yükler veya temizler.
-- **Canlı SSE Akışı ve Durdurma:** Yanıtlar kelime kelime akar; istenirse üretim anında durdurulabilir.
-- **Etkileşimli Kaynak Doğrulama:** Metin içi `[belge.pdf, s.X]` etiketlerine tıklandığında ilgili resmi sayfa metni akordiyonu otomatik açılır.
-- **Aranabilir 19 Belge İndeksi:** Üst bar ve yan panelden erişilebilen modal üzerinden tüm yönetmelik ve yönergeler filtrelenebilir.
-
----
-
-## Dizin Yapısı
-
-```text
-kayu-rag/
-├── config/
-│   └── retrieval.yaml        # Embedding, BM25, RRF, reranker ve rewrite ayarları
-├── data/
-│   ├── yonergeler/           # 16 adet yönerge PDF'i
-│   ├── yonetmelikler/        # 3 adet yönetmelik PDF'i
-│   └── envanter.csv          # Belge sayfa ve yürürlük tarihi envanteri
-├── db/                       # ChromaDB indeksi ve rewrite önbelleği (git dışı)
-├── eval/
-│   ├── dev.json              # Geliştirme seti (40 cevaplı + 10 cevapsız)
-│   ├── test_locked.json      # Kilitli final test seti (80 soru)
-│   ├── test_locked.sha256    # Bütünlük doğrulama özeti
-│   ├── noisy.json            # Kısa / gürültülü stres seti (60 soru)
-│   ├── unanswerable.json     # Kapsam dışı / cevapsız set (30 soru)
-│   ├── judge.py              # LLM-Hakem değerlendirme modülü
-│   ├── run_eval.py           # Retrieval + E2E benchmark scripti
-│   └── sonuclar.md           # Ayrıntılı deney kayıtları
-├── src/
-│   ├── api.py                # FastAPI sunucusu, warmup ve SSE (/api/ask/stream)
-│   ├── generate.py           # Gemini akışı, devre kesici, önbellek ve atıf denetimi
-│   ├── query_rewrite.py      # Sorgu yeniden yazma ve JSON önbellek
-│   └── make_inventory.py     # PDF envanter denetim aracı
-├── web/
-│   ├── index.html            # Chatbot arayüzü
-│   ├── style.css             # Arayüz stilleri
-│   └── app.js                # SSE okuyucu ve sohbet istemcisi
-├── mini_rag.py               # Parçalama, indeksleme, hibrit arama ve reranking
-├── requirements.txt          # Python bağımlılıkları
-├── run.sh                    # Başlatma scripti
-└── .env.example              # Ortam değişkeni şablonu
-```
-
----
-
-## Kurulum ve Çalıştırma
-
-### Gereksinimler
-- Python 3.10+
-- Google Gemini API anahtarı ([Google AI Studio](https://aistudio.google.com/))
-
-### Kurulum
 ```bash
 git clone https://github.com/erimlers/kayu-rag.git
 cd kayu-rag
@@ -141,39 +36,132 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-`.env` dosyasına API anahtarınızı ekleyin:
-```env
-GEMINI_API_KEY=AIzaSy...
-```
+`.env` dosyasını açıp `GEMINI_API_KEY` satırına anahtarını yaz. Sonra belgeleri bir kez indeksle ve siteyi başlat:
 
-### İndeks Oluşturma (Gerekirse)
-`db/` dizini yoksa veya PDF belgeleri güncellendiyse:
 ```bash
-python3 mini_rag.py index
+python3 yeni/indeksle.py
+python3 yeni/sunucu.py
 ```
 
-### Sunucuyu Başlatma
+Tarayıcıda http://127.0.0.1:8000 adresini aç. İlk çalıştırmada arama modelleri indirildiği için biraz bekleyebilirsin.
+
+## Nasıl çalışır?
+
+Proje **RAG** (Retrieval-Augmented Generation) yöntemini kullanır: yapay zekâ ezberinden konuşmaz, önce ilgili maddeler *bulunur*, sonra cevap yalnızca o maddelerden *yazılır*.
+
+```mermaid
+flowchart TD
+    S[Öğrencinin sorusu] --> C[Gemini soruyu resmî dile çevirir]
+    C --> V[Vektör araması: anlamı yakın parçalar]
+    C --> B[BM25: aynı kelimeleri içeren parçalar]
+    V --> R[RRF iki listeyi birleştirir]
+    B --> R
+    R --> K[Reranker en iyi adayları okuyup sıralar]
+    K --> M[En uygun 6 maddenin tamamı]
+    M --> G[Gemini cevabı yazar ve dayandığı cümleyi alıntılar]
+    G --> D{Alıntı belgede var mı?}
+    D -- Evet --> E[Cevap, sayfa numarası ve işaretli kaynak]
+    D -- Hayır --> U[Kaynak silinir, kullanıcı uyarılır]
+```
+
+| Aşama | Ne yapılıyor? | Neden? |
+|---|---|---|
+| **Parçalama** | PDF'ler maddelere, maddeler 30 kelime örtüşen 170 kelimelik parçalara bölünür | Arama küçük parçada daha isabetlidir |
+| **Soru çevirisi** | Soru ve sohbet geçmişi tam bir cümleye dönüşür | Öğrencinin dili ile mevzuatın dili farklıdır |
+| **Vektör araması** | `intfloat/multilingual-e5-base`, 768 boyut, NumPy | Farklı kelimelerle yazılmış aynı anlamı yakalar |
+| **BM25** | Türkçe ekler için kelime kökü destekli kelime araması | "AKTS", "FF" gibi birebir terimleri kaçırmaz |
+| **RRF** | İki arama sonucunu sıralarına göre birleştirir | İki yöntemin puanları aynı ölçekte değildir |
+| **Reranker** | `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` | Soru ile metni birlikte okuyup sıralamayı düzeltir |
+| **Cevap** | Gemini, yapılandırılmış JSON çıktısı | Cevap ile alıntı birbirinden ayrı gelir |
+| **Alıntı kontrolü** | Kod her alıntıyı belge metninde arar, sayfayı kendisi bulur | Yapay zekânın uydurduğu kaynak ekrana çıkmaz |
+
+Hazır bir RAG çatısı veya vektör veritabanı kullanılmaz; her adım okunabilir, sade Python koduyla yazılmıştır. Kodu adım adım öğrenmek için: [yeni/README.md](yeni/README.md).
+
+## Ne kadar başarılı?
+
+Son ölçüm: 18 Aralık 2026.
+
+| Soru seti | Soru | Doğru sayfa ilk 3'te | Tam doğru cevap | Yanlış cevap |
+|---|---:|---:|---:|---:|
+| Geliştirme | 40 | %92,5 | %80,0 | %10,0 |
+| Kısa ve bozuk yazılmış | 60 | %93,3 | %88,3 | %3,3 |
+| Kilitli test | 80 | %100 | %96,2 | %0 |
+| Cevabı belgelerde olmayan | 30 | - | %76,7 | %13,3 |
+
+Kalan cevaplar kısmen doğrudur. Cevabı olmayan sorularda "tam doğru", bilginin belgelerde bulunmadığını söylemek demektir.
+
+Bu sayıları okurken:
+
+- İlk iki seti Gemini'nin cevabı yazmayan bir modeli, son iki seti Claude puanladı. Setler bu yüzden birbiriyle birebir kıyaslanamaz.
+- Kilitli set, projenin önceki sürümünde de kullanılmıştı. Yeni sorularda sonuç daha düşük çıkabilir.
+
+Hatalı cevapların listesi ve önceki sürümle karşılaştırma [yeni/README.md](yeni/README.md#ölçülen-başarı-18-aralık-2026) içinde.
+
+## Sınırları
+
+- **Yakın konuda yanılabilir.** Cevap belgelerde yoksa bazen bunu söylemek yerine benzer bir kuralı anlatır. En zayıf yanı budur.
+- **Alıntı gerçektir, yorum hatalı olabilir.** Kontrol, cümlenin belgede geçtiğini kanıtlar; doğru yorumlandığını kanıtlamaz. Karar vermeden maddeyi oku.
+- **Yalnızca bu 19 belgeyi bilir.** Akademik takvimi, ücretleri ve bölümlere özel kuralları bilmez.
+- **Sorular Google Gemini'ye gönderilir.** Kişisel bilgi yazma. Sohbet geçmişi yalnızca kendi tarayıcında saklanır.
+- **Ücretsiz Gemini kotası sınırlıdır.** Kota dolarsa yedek modele geçilir; o da dolarsa beklemek gerekir.
+
+## Proje yapısı
+
+```text
+kayu-rag/
+├── yeni/                  Uygulama
+│   ├── parcala.py         PDF'leri maddelere ve parçalara böler
+│   ├── indeksle.py        Parçaları vektöre çevirip kaydeder
+│   ├── ara.py             Vektör, BM25, RRF ve reranker ile arar
+│   ├── cevapla.py         Cevabı yazdırır, alıntıları kontrol eder
+│   ├── sunucu.py          Web sunucusu
+│   ├── web/               Arayüz (HTML, CSS, JavaScript)
+│   ├── test.py            Arama testi
+│   └── test_cevap.py      Cevap testi
+├── data/                  19 resmî PDF
+├── eval/                  Test soruları
+└── docs/                  README görselleri
+```
+
+Kalan dosyalar (`mini_rag.py`, `src/`, `web/`, `config/`, `run.sh`) projenin ilk sürümüdür, karşılaştırma için duruyor.
+
+## Testler
+
 ```bash
-chmod +x run.sh
-./run.sh
-```
-Alternatif olarak doğrudan Uvicorn ile:
-```bash
-python3 -m uvicorn src.api:app --host 127.0.0.1 --port 8000 --reload
-```
-Arayüz adresi: `http://127.0.0.1:8000`
-
-### Değerlendirme (Benchmark)
-```bash
-# Retrieval metriği (dev seti)
-python3 eval/run_eval.py --dataset eval/dev.json --no-log
-
-# Kilitli test seti üzerinde uçtan uca değerlendirme
-python3 eval/run_eval.py --dataset eval/test_locked.json --k 6 --e2e --no-log
+python3 yeni/test.py                # arama doğru sayfayı buluyor mu?
+python3 yeni/test_cevap.py dev      # yazılan cevaplar doğru mu? (Gemini kotası kullanır)
 ```
 
----
+<details>
+<summary><b>Taranan 19 belge</b></summary>
+
+**Yönetmelikler (3)**
+
+- Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği (12 sayfa)
+- Lisansüstü Eğitim ve Öğretim Yönetmeliği (24 sayfa)
+- YÖK Yatay Geçiş, Çift Anadal ve Yan Dal Yönetmeliği (13 sayfa)
+
+**Yönerge ve esaslar (16)**
+
+- AKTS Uygulama Yönergesi (4 sayfa)
+- Azami Öğrenim Süresi Sonunda Mezun Olamayanlar Esasları (6 sayfa)
+- Bologna Süreci Yönergesi (3 sayfa)
+- Haklı ve Geçerli Nedenler Esasları (4 sayfa)
+- İşletmede Mesleki Eğitim (İME) Esasları (7 sayfa)
+- KAYÜ Kurum İçi Yatay Geçiş, Çift Anadal (ÇAP) ve Yan Dal Yönergesi (8 sayfa)
+- Ön Lisans ve Lisans Özel Öğrenci Yönergesi (4 sayfa)
+- Ön Lisans ve Lisans Sınav ve Başarı Değerlendirme Yönergesi (9 sayfa)
+- Ön Lisans ve Lisans Uygulamalı Eğitimler (Staj) Yönergesi (10 sayfa)
+- Yabancı Uyruklu Öğrenci Başvuru, Kabul ve Kayıt Yönergesi (7 sayfa)
+- Mikro Yeterlilik Programı Esasları (5 sayfa)
+- Ders Muafiyeti ve İntibak İşlemleri Yönergesi (4 sayfa)
+- Yabancı Dil ve Bilgisayar Muafiyet Sınavları Esasları (5 sayfa)
+- Önceki Öğrenmelerin Tanınması Esasları (3 sayfa)
+- Seçmeli Dersler Yönergesi (3 sayfa)
+- Yaz Okulu Eğitim Öğretim Yönergesi (3 sayfa)
+
+</details>
 
 ## Lisans
 
-Bu proje [MIT Lisansı](LICENSE) altında paylaşılmıştır. Mevzuat metinlerinin tüm hakları Kayseri Üniversitesi'ne aittir.
+Kod [MIT lisansı](LICENSE) ile paylaşılmıştır. Mevzuat metinlerinin ve üniversite logosunun hakları Kayseri Üniversitesi'ne aittir.
