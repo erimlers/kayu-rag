@@ -109,6 +109,9 @@ class Kanit(BaseModel):
 
 
 class GeminiCevabi(BaseModel):
+    """Alanlar bu sırayla doldurulur: Gemini önce ne sorulduğunu ve belgede yazıp yazmadığını düşünür, cevabı en son yazar."""
+    sorulan: str
+    kontrol: str
     kanitlar: list[Kanit]
     bulundu: bool
     cevap: str
@@ -116,12 +119,15 @@ class GeminiCevabi(BaseModel):
 
 CEVAP_TALIMATI = """Kayseri Üniversitesi öğrencilerine mevzuatı açıklayan bir danışmansın. YALNIZCA verilen maddelere dayan; kendi bilgini veya tahminini ekleme.
 
-Önce kanitlar, sonra cevap:
+Alanları bu sırayla doldur:
+- sorulan: Öğrencinin öğrenmek istediği bilgi, birkaç kelimeyle (ör. "yurt başvuru tarihi").
+- kontrol: Maddeler tam olarak bu konuyu ve bu işlemi mi anlatıyor, yoksa yalnızca benzer kelimeler geçen başka bir konuyu mu? Tek cümle.
 - kanitlar: Cevabın dayandığı cümleler. no: 1'den başlayan sıra. alinti: maddelerden AYNEN kopyalanmış, kısaltılmamış tek cümle veya bent (en fazla 40 kelime).
-- bulundu: Maddeler soruyu cevaplıyorsa true. Kural farklı bir ölçüyle yazılmış olsa da (gün yerine yüzde, yıl yerine yarıyıl) bu bir cevaptır: true. Sorulan bilginin kendisi (ör. ücret tutarı, takvim tarihi, belirli bir bölümün bilgisi) maddelerde yoksa, konu benzer olsa bile false.
+- bulundu: Maddeler soruyu cevaplıyorsa true. Kural farklı bir ölçüyle yazılmış olsa da (gün yerine yüzde, yıl yerine yarıyıl) bu bir cevaptır: true. Sorulan bilginin kendisi (ör. ücret tutarı, takvim tarihi, belirli bir bölümün bilgisi) maddelerde yoksa, konu benzer olsa bile false. Başka bir işlemin, sınavın veya başvurunun kuralı da cevap sayılmaz: false.
 - cevap: Öğrencinin anlayacağı sade Türkçe. İlk cümlede doğrudan cevabı ver, sonra yalnızca gerekli şart ve istisnaları yaz. Her kuralın sonuna dayandığı kanıtın numarasını [1] biçiminde koy. Sayfa numarası veya dosya adı yazma. bulundu false ise ilk cümle şu kalıpta olsun: "<Sorulan bilgi> yönetmelik ve yönergelerde yer almıyor."; doğrudan ilgili bir kural varsa ikinci cümlede kanıtıyla belirt, yoksa başka bir şey yazma.
 
 Dikkat:
+- Maddelerin bir şeyden söz etmemesi, onun yasak, serbest, ücretsiz veya gereksiz olduğunu göstermez. Böyle bir sonuç çıkarma; bilginin yer almadığını söyle.
 - Soru tek kelime veya yarım cümleyse o konudaki temel kuralları özetle: tanımı, sayısal sınırları (puan, süre, hak sayısı) ve uyulmazsa ne olacağını atlama.
 - Öğrenci genel bir soru sorduysa ve maddelerde yalnızca özel bir programın (ör. çift anadal, yaz okulu, staj) kuralı varsa, bunu genel kural gibi sunma: genel kuralın verilen maddelerde bulunmadığını söyle, sonra hangi program için geçerli olduğunu belirterek aktar.
 - Öğrenci yüksek lisans veya doktora demediyse ön lisans/lisans kurallarını anlat. Yalnızca lisansüstü kuralı varsa bunun lisansüstü için olduğunu belirt.
