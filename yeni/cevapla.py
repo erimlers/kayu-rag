@@ -118,8 +118,8 @@ CEVAP_TALIMATI = """Kayseri Üniversitesi öğrencilerine mevzuatı açıklayan 
 
 Önce kanitlar, sonra cevap:
 - kanitlar: Cevabın dayandığı cümleler. no: 1'den başlayan sıra. alinti: maddelerden AYNEN kopyalanmış, kısaltılmamış tek cümle veya bent (en fazla 40 kelime).
-- bulundu: Maddeler sorulan şeyi cevaplıyorsa true. Sorulan bilgi (ör. ücret, tarih, belirli bir bölüm) maddelerde yoksa, konu benzer olsa bile false.
-- cevap: Öğrencinin anlayacağı sade Türkçe. İlk cümlede doğrudan cevabı ver, sonra yalnızca gerekli şart ve istisnaları yaz. Her kuralın sonuna dayandığı kanıtın numarasını [1] biçiminde koy. Sayfa numarası veya dosya adı yazma. bulundu false ise hangi bilginin maddelerde yer almadığını tek cümleyle söyle.
+- bulundu: Maddeler soruyu cevaplıyorsa true. Kural farklı bir ölçüyle yazılmış olsa da (gün yerine yüzde, yıl yerine yarıyıl) bu bir cevaptır: true. Sorulan bilginin kendisi (ör. ücret tutarı, takvim tarihi, belirli bir bölümün bilgisi) maddelerde yoksa, konu benzer olsa bile false.
+- cevap: Öğrencinin anlayacağı sade Türkçe. İlk cümlede doğrudan cevabı ver, sonra yalnızca gerekli şart ve istisnaları yaz. Her kuralın sonuna dayandığı kanıtın numarasını [1] biçiminde koy. Sayfa numarası veya dosya adı yazma. bulundu false ise ilk cümle şu kalıpta olsun: "<Sorulan bilgi> yönetmelik ve yönergelerde yer almıyor."; doğrudan ilgili bir kural varsa ikinci cümlede kanıtıyla belirt, yoksa başka bir şey yazma.
 
 Dikkat:
 - Soru tek kelime veya yarım cümleyse o konudaki temel kuralları özetle.
@@ -162,9 +162,6 @@ def kaniti_bul(alinti: str, maddeler: list[dict]) -> tuple[dict, int] | None:
 def cevap_yaz(soru: str, maddeler: list[dict], sor=gemini_sor) -> dict:
     """Döner: cevap, bulundu, kaynaklar (doğrulanmış), dogrulanamayan (maddede bulunamayan alıntılar)."""
     g = sor(YAZAR_MODELLERI, CEVAP_TALIMATI, f"MADDELER:\n{maddeleri_yaz(maddeler)}\n\nSORU: {soru}", GeminiCevabi)
-    if not g.bulundu:
-        return {"cevap": f"{BULUNAMADI} {g.cevap}".strip(), "bulundu": False, "kaynaklar": [], "dogrulanamayan": []}
-
     kaynaklar, dogrulanamayan = [], []
     for k in g.kanitlar:
         yer = kaniti_bul(k.alinti, maddeler)
@@ -179,7 +176,7 @@ def cevap_yaz(soru: str, maddeler: list[dict], sor=gemini_sor) -> dict:
     gecerli = {k["no"] for k in kaynaklar}
     cevap = re.sub(r"\[(\d+(?:\s*,\s*\d+)*)\]", lambda m: "".join(
         f"[{n}]" for n in re.findall(r"\d+", m.group(1)) if int(n) in gecerli), g.cevap)
-    return {"cevap": cevap.strip(), "bulundu": True, "kaynaklar": kaynaklar, "dogrulanamayan": dogrulanamayan}
+    return {"cevap": cevap.strip() or BULUNAMADI, "bulundu": g.bulundu, "kaynaklar": kaynaklar, "dogrulanamayan": dogrulanamayan}
 
 
 # ---------- HEPSİ BİRLİKTE ----------
