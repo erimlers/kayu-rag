@@ -76,12 +76,13 @@ Yazılan cevapların puanı (hiçbir cevabı, onu yazan model puanlamadı):
 | dev, cevabı olmayan | 10/10 | %100 | - | - | 0 |
 | noisy | 60/60 | %88,3 | %8,3 | %3,3 | 0 |
 | test_locked | 80/80 | %96,2 (77) | %3,8 (3) | %0 | 0 |
-| unanswerable, cevabı olmayan | 30/30 | %76,7 (23) | %10,0 (3) | %13,3 (4) | 4 |
+| unanswerable, cevabı olmayan (düzeltmeden sonra) | 30/30 | %96,7 (29) | %0 | %3,3 (1) | 0 |
 
 - **Kim puanladı:** dev ve noisy'yi `gemini-3.5-flash-lite`. Günlük kota bittiği için test_locked ve unanswerable cevaplarını Claude referans cevaplarla ve belgelerle karşılaştırarak okudu. Puanlayanlar farklı olduğundan satırlar birbiriyle birebir kıyaslanamaz. Karşılaştırma için: `gemini-4-helium` kilitli cevapların 18 tanesini puanladı, 2 tanesine (A-T19, A-T20) "kısmen" dedi; `gemini-3.5-flash-lite` 22 tanesini puanladı, 22 tanesine "doğru" dedi.
 - **Kilitli sette kısmen:** A-T19 (üstün onur sınırı eksik), A-T20 (tek ders sınavından sonra başvurulacağı eksik), C-T05 (öğrenim ücretinde KAYÜ yönergesi ile YÖK yönetmeliğinin çeliştiğini söylemiyor).
-- **Cevapsız sette yanlış:** A-U05 ("itiraz ücretsiz" dedi, belgede yazmıyor), D-U01 ve D-U02 (muafiyet sınavına başka bir kuralı uyguladı), D-U06 (yurt başvurusu sorulunca yatay geçişi anlattı). **Kısmen:** A-U06, A-U08, B-U08.
-- Sistemin en zayıf yanı budur: konu belgelerdekine benziyor ama cevap yoksa bazen "yer almıyor" demek yerine yakın bir kuralı söylüyor.
+- **Cevapsız set, düzeltmeden önce ve sonra:** İlk ölçümde 30 sorunun 23'ü doğru, 3'ü kısmen, 4'ü yanlıştı. Sistem cevap yoksa benzer bir kuralı anlatıyordu (yurt başvurusu sorulunca yatay geçiş tarihleri gibi). `cevapla.py` içinde Gemini artık cevaptan önce ne sorulduğunu ve maddenin tam o konuyu anlatıp anlatmadığını yazıyor. Sonuç 29 doğru, 1 yanlış: D-U02, muafiyet *sınavı* sorulunca genel muafiyet itirazının süresini veriyor.
+- Düzeltme bu 30 soruya bakılarak yapıldığı için sistemin görmediği 20 soruyla da denendi: cevabı olmayan 14 sorunun hiçbirinde uydurma kural yok; cevabı olan 6 sorunun 5'i doğru, 1'i kısmen (stajı işletmede mesleki eğitim maddesiyle cevapladı).
+- **Yan etki kontrolü yarım:** noisy setinden 52 soru yeni talimatla yeniden yazıldı, hiçbirinde yanlışlıkla "yer almıyor" denmedi. Günlük kota bittiği için kalan 8 soru, dev ve test_locked yeniden yazılamadı; tablodaki puanları düzeltmeden öncesine aittir.
 - test_locked seti eski sistem geliştirilirken de kullanılmıştı; sıfırdan yazılmış sorularda sonuç daha düşük çıkabilir.
 - dev ve noisy cevapları, sonraki küçük düzeltmelerden (kısaltmalar, talimat) önce puanlandı.
 

@@ -86,20 +86,21 @@ Son ölçüm: 18 Aralık 2026.
 | Geliştirme | 40 | %92,5 | %80,0 | %10,0 |
 | Kısa ve bozuk yazılmış | 60 | %93,3 | %88,3 | %3,3 |
 | Kilitli test | 80 | %100 | %96,2 | %0 |
-| Cevabı belgelerde olmayan | 30 | - | %76,7 | %13,3 |
+| Cevabı belgelerde olmayan | 30 | - | %96,7 | %3,3 |
 
 Kalan cevaplar kısmen doğrudur. Cevabı olmayan sorularda "tam doğru", bilginin belgelerde bulunmadığını söylemek demektir.
 
 Bu sayıları okurken:
 
 - İlk iki seti Gemini'nin cevabı yazmayan bir modeli, son iki seti Claude puanladı. Setler bu yüzden birbiriyle birebir kıyaslanamaz.
+- Son satır, bu 30 soruya bakılarak yapılan düzeltmeden sonraki sonuçtur; öncesinde %76,7 idi. Diğer satırlar düzeltmeden önce ölçüldü.
 - Kilitli set, projenin önceki sürümünde de kullanılmıştı. Yeni sorularda sonuç daha düşük çıkabilir.
 
 Hatalı cevapların listesi ve önceki sürümle karşılaştırma [yeni/README.md](yeni/README.md#ölçülen-başarı-18-aralık-2026) içinde.
 
 ## Sınırları
 
-- **Yakın konuda yanılabilir.** Cevap belgelerde yoksa bazen bunu söylemek yerine benzer bir kuralı anlatır. En zayıf yanı budur.
+- **Yakın konuda yanılabilir.** Cevap belgelerde yoksa nadiren de olsa bunu söylemek yerine benzer bir kuralı anlatabilir.
 - **Alıntı gerçektir, yorum hatalı olabilir.** Kontrol, cümlenin belgede geçtiğini kanıtlar; doğru yorumlandığını kanıtlamaz. Karar vermeden maddeyi oku.
 - **Yalnızca bu 19 belgeyi bilir.** Akademik takvimi, ücretleri ve bölümlere özel kuralları bilmez.
 - **Sorular Google Gemini'ye gönderilir.** Kişisel bilgi yazma. Sohbet geçmişi yalnızca kendi tarayıcında saklanır.
