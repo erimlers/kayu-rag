@@ -1,34 +1,26 @@
-# Sanal Ortamlar
+# Gizli anahtarlar (örnek dosya hariç)
+.env
+.env.*
+!.env.example
+
+# Arama indeksi ve test sonuçları: python3 yeni/indeksle.py ile yeniden üretilir
+db/
+
+# Python
+__pycache__/
+*.py[cod]
 .venv/
 venv/
 env/
 
-# Veritabanı ve Geçici Dosyalar
-db/
-pages.json
-*.db
-*.sqlite3
+# Üniversite logosu: telif hakkı üniversiteye ait olduğu için paylaşılmaz
+*logo*.jpg
+*logo*.jpeg
+*logo*.png
 
-# Python Bytecode
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Gizli Anahtarlar ve Ortam Değişkenleri
-.env
-
-# İşletim Sistemi Dosyaları
+# İşletim sistemi, editör ve yerel araç ayarları
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-
-# Kurumsal Logo (GitHub'a yüklenmez)
-*logo*.jpeg
-*logo*.jpg
-*logo*.png
-
-# Kurumsal Logo (GitHub'a yüklenmez)
-*logo*.jpeg
-*logo*.jpg
-*logo*.png
+.claude/
