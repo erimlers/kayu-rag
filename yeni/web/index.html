@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYÜ Mevzuat Asistanı</title>
+<link rel="icon" href="/logo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<aside id="menu" aria-label="Sohbetler">
+  <div class="marka"><img src="/logo" onerror="this.remove()" alt="" width="40" height="40"><div><b>Mevzuat Asistanı</b><span>Kayseri Üniversitesi</span></div></div>
+  <button id="yeni" class="dolu" type="button">Yeni sohbet</button>
+  <nav id="sohbetler" aria-label="Sohbet geçmişi"></nav>
+  <section id="resmi" aria-label="Resmî belgeler">
+    <div class="ust"><h2>Resmî belgeler</h2><button id="belgeAc" class="sade" type="button">Ara</button></div>
+    <div id="belgeMenu"></div>
+  </section>
+</aside>
+
+<main>
+  <header>
+    <button id="menuAc" class="sade" type="button" aria-controls="menu" aria-expanded="false">Menü</button>
+    <span id="baslik">Yeni sohbet</span>
+  </header>
+  <div id="akis" tabindex="-1">
+    <section id="giris">
+      <div class="acilis">
+        <div>
+          <img src="/logo" onerror="this.remove()" alt="Kayseri Üniversitesi logosu" width="64" height="64">
+          <h1><span>Kayseri Üniversitesi</span> Mevzuat Asistanı</h1>
+          <p>Üniversiteyle ilgili sorunu sor, cevabını al, dayandığı maddeyi resmî belgede gör.</p>
+          <p id="kapsam"></p>
+        </div>
+        <figure aria-label="Örnek soru, cevap ve kaynak">
+          <div class="soru">Kaç gün gelmezsem dersten kalırım?</div>
+          <p>Teorik derslerin en az %70'ine, uygulamalı derslerin en az %80'ine devam etmelisin. <span class="no">1</span></p>
+          <a class="belge" href="/belge/lisans_onlisans_egitim_ogretim_sinav.pdf#page=6" target="_blank" rel="noopener">
+            <small>Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği, sayfa 6</small>
+            <b>Madde 21</b>
+            <span>(1) <mark>Öğrencilerin teorik derslere %70, uygulamalı derslere %80 oranında devam etmeleri zorunludur.</mark> (2) Uygulamalı veya uygulaması olan derslerde başarı esasları ilgili birim kurulunca belirlenir.</span>
+          </a>
+        </figure>
+      </div>
+      <h2>Bir konu seç</h2>
+      <div id="konular" role="group" aria-label="Konular"></div>
+      <div id="ornekler"></div>
+    </section>
+    <div id="mesajlar" aria-live="polite"></div>
+  </div>
+  <div id="uyari" role="alert" hidden>
+    <p>Sorunda kişisel bilgi olabilir (kimlik no, telefon veya e-posta). Cevap için sorun Google Gemini'ye gönderilir.</p>
+    <button id="uDuzenle" class="dolu" type="button">Düzenle</button>
+    <button id="uGonder" class="sade" type="button">Yine de gönder</button>
+  </div>
+  <form id="form">
+    <label for="soru" class="gizli">Sorun</label>
+    <textarea id="soru" rows="1" maxlength="500" placeholder="Sorunu yaz"></textarea>
+    <span id="sayac" aria-live="polite"></span>
+    <button id="gonder" class="dolu" type="submit">Sor</button>
+  </form>
+  <small>Öğrenci projesidir, resmî bağlayıcılığı yoktur. Soruların Google Gemini'ye gönderilir, kişisel bilgi yazma.</small>
+</main>
+
+<aside id="kaynak" aria-label="Kaynak madde" hidden>
+  <div class="ust"><h2 id="kBaslik"></h2><button id="kKapat" class="sade" type="button">Kapat</button></div>
+  <p id="kBelge"></p>
+  <div id="kMetin" tabindex="0"></div>
+  <a id="kPdf" class="dolu" target="_blank" rel="noopener">PDF'te aç</a>
+</aside>
+
+<dialog id="belgeler" aria-labelledby="bBaslik">
+  <div class="ust"><h2 id="bBaslik">Taranan belgeler</h2><button id="bKapat" class="sade" type="button">Kapat</button></div>
+  <input id="bAra" type="search" placeholder="Belge ara" aria-label="Belge ara">
+  <ul id="bListe"></ul>
+</dialog>
+<dialog id="silOnay" aria-labelledby="sBaslik">
+  <h2 id="sBaslik">Bu sohbeti silmek istediğine emin misin?</h2>
+  <p>"<span id="sAd"></span>" sohbeti kalıcı olarak silinecek.</p>
+  <form method="dialog"><button class="sade" value="vazgec" autofocus>Vazgeç</button><button class="dolu sil" value="sil">Sil</button></form>
+</dialog>
+<div id="bildirim" role="status" aria-live="polite"></div>
+<script src="uygulama.js"></script>
+</body>
+</html>
