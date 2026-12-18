@@ -1,11 +1,12 @@
 """ÖLÇÜM 2: Gemini'nin yazdığı cevaplar doğru mu?
 
-- Cevabı yazan model (3.1) ile puanlayan model (3.5) FARKLIDIR; kimse kendi sınavını okumaz.
+- Cevabı yazan model ile puanlayan model FARKLIDIR; kimse kendi sınavını okumaz.
 - Puanlayan, cevabın dayandığı maddeleri de görür; maddede olmayan iddiaları ayrıca sayar.
 - Servis hatası alan soru sessizce atılmaz, raporda görünür.
 - Sonuçlar db/test_*.json içinde saklanır; test yarıda kalırsa kaldığı yerden sürer.
 
 Çalıştır:  python3 yeni/test_cevap.py dev noisy
+           python3 yeni/test_cevap.py test_locked --puanlayan=gemini-4-helium
 """
 import json
 import sys
@@ -18,11 +19,12 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ara import madde_ara
-from cevapla import CevrilmisSoru, cevap_yaz, maddeleri_yaz, soruyu_cevir, tek_istek
+from cevapla import YAZAR_MODELLERI, CevrilmisSoru, cevap_yaz, maddeleri_yaz, soruyu_cevir, tek_istek
 from parcala import KOK
 
-PUANLAYAN = "gemini-3.5-flash-lite"
-DAKIKADA = 14
+PUANLAYAN = next((a.split("=")[1] for a in sys.argv if a.startswith("--puanlayan=")), "gemini-3.5-flash-lite")
+assert PUANLAYAN not in YAZAR_MODELLERI[:1], "Cevabı yazan model kendini puanlayamaz."
+DAKIKADA = defaultdict(lambda: 5, {"gemini-3.5-flash-lite": 14, "gemini-3.1-flash-lite": 14})
 _kilit, _arama_kilidi = threading.Lock(), threading.Lock()
 _istekler = defaultdict(deque)
 
@@ -36,7 +38,7 @@ def yavas_sor(modeller, talimat, icerik, sema):
                 gecmis, simdi = _istekler[model], time.monotonic()
                 while gecmis and simdi - gecmis[0] > 61:
                     gecmis.popleft()
-                if len(gecmis) < DAKIKADA:
+                if len(gecmis) < DAKIKADA[model]:
                     gecmis.append(simdi)
                     break
                 bekle = 61 - (simdi - gecmis[0])
@@ -97,20 +99,25 @@ def cevir(soru: str, defter: Defter) -> CevrilmisSoru:
     return CevrilmisSoru(**defter.al(soru, lambda: soruyu_cevir(soru, sor=yavas_sor).model_dump()))
 
 
-def bir_soru(s: dict, ceviriler: Defter, sonuclar: Defter) -> dict:
-    def uret():
+def bir_soru(s: dict, ceviriler: Defter, cevaplar: Defter, puanlar: Defter) -> dict:
+    """Cevap ve puan ayrı saklanır: başka bir puanlayanla ölçerken cevaplar yeniden yazılmaz."""
+    kimlik = str(s["id"])
+    try:
         c = cevir(s["soru"], ceviriler)
         with _arama_kilidi:
             maddeler = madde_ara(s["soru"], c.tam_soru, c.resmi_sorular[0])
-        y = cevap_yaz(c.tam_soru, maddeler, sor=yavas_sor)
-        p = yavas_sor([PUANLAYAN], CEVAPSIZ_TALIMATI if s.get("cevapsiz") else PUAN_TALIMATI,
-                      f"SORU: {s['soru']}\nREFERANS CEVAP: {s.get('dogru_cevap') or '(belgelerde yok)'}\n"
-                      f"ASİSTANIN CEVABI: {y['cevap']}\n\nMADDELER:\n{maddeleri_yaz(maddeler)}", Puan)
-        for k in y["kaynaklar"]:
-            k.pop("sayfalar")
-        return {"soru": s["soru"], "beklenen": s.get("dogru_cevap"), **y, **p.model_dump()}
-    try:
-        return sonuclar.al(str(s["id"]), uret)
+
+        def yaz():
+            y = cevap_yaz(c.tam_soru, maddeler, sor=yavas_sor)
+            for k in y["kaynaklar"]:
+                k.pop("sayfalar")
+            return y
+        y = cevaplar.al(kimlik, yaz)
+        p = puanlar.al(kimlik, lambda: yavas_sor(
+            [PUANLAYAN], CEVAPSIZ_TALIMATI if s.get("cevapsiz") else PUAN_TALIMATI,
+            f"SORU: {s['soru']}\nREFERANS CEVAP: {s.get('dogru_cevap') or '(belgelerde yok)'}\n"
+            f"ASİSTANIN CEVABI: {y['cevap']}\n\nMADDELER:\n{maddeleri_yaz(maddeler)}", Puan).model_dump())
+        return {"soru": s["soru"], "beklenen": s.get("dogru_cevap"), **y, **p}
     except Exception as hata:
         return {"soru": s["soru"], "sonuc": "servis_hatasi", "gerekce": str(hata)[:200]}
 
@@ -132,10 +139,12 @@ def rapor(baslik: str, liste: list[dict]) -> None:
 
 if __name__ == "__main__":
     ceviriler = Defter("ceviri")
-    for set_adi in sys.argv[1:] or ["dev", "noisy"]:
-        sorular, sonuclar = sorulari_oku(set_adi), Defter(f"sonuc_{set_adi}")
+    print("Puanlayan:", PUANLAYAN)
+    for set_adi in [a for a in sys.argv[1:] if not a.startswith("--")] or ["dev", "noisy"]:
+        sorular = sorulari_oku(set_adi)
+        cevaplar, puanlar = Defter(f"cevap_{set_adi}"), Defter(f"puan_{set_adi}_{PUANLAYAN}")
         with ThreadPoolExecutor(8) as havuz:
-            liste = list(havuz.map(lambda s: bir_soru(s, ceviriler, sonuclar), sorular))
+            liste = list(havuz.map(lambda s: bir_soru(s, ceviriler, cevaplar, puanlar), sorular))
         rapor(f"{set_adi} - cevabı olan", [x for s, x in zip(sorular, liste) if not s.get("cevapsiz")])
         rapor(f"{set_adi} - cevabı olmayan", [x for s, x in zip(sorular, liste) if s.get("cevapsiz")])
         for s, x in zip(sorular, liste):
