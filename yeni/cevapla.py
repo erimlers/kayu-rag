@@ -138,13 +138,25 @@ def sadelestir(metin: str) -> str:
     return " ".join(re.findall(r"\w+", kucult(metin)))
 
 
+def parantezsiz(metin: str) -> str:
+    """"(Değişik: RG-16/7/2023)" gibi ara notları siler; iç içe parantez için iki kez çalışır."""
+    for _ in range(2):
+        metin = re.sub(r"\([^()]*\)", " ", metin)
+    return metin
+
+
 def kaniti_bul(alinti: str, maddeler: list[dict]) -> tuple[dict, int] | None:
-    """Alıntının geçtiği (madde, sayfa) bilgisini döner. Hiçbir maddede yoksa None: uydurma alıntı."""
-    aranan = sadelestir(alinti)
+    """Alıntının geçtiği (madde, sayfa) bilgisini döner. Hiçbir maddede yoksa None: uydurma alıntı.
+    Gemini bazen parantez içini atlayarak kopyalar; o yüzden ikinci denemede parantezler sayılmaz."""
+    return _ara(alinti, maddeler, str) or _ara(alinti, maddeler, parantezsiz)
+
+
+def _ara(alinti: str, maddeler: list[dict], temizle) -> tuple[dict, int] | None:
+    aranan = sadelestir(temizle(alinti))
     if len(aranan) < 10:
         return None
     for madde in maddeler:
-        sayfalar = [(int(s), sadelestir(m)) for s, m in madde["sayfalar"].items()]
+        sayfalar = [(int(s), sadelestir(temizle(m))) for s, m in madde["sayfalar"].items()]
         butun = " ".join(m for _, m in sayfalar)
         yer = butun.find(aranan)
         if yer < 0:            # birebir yoksa: en az %80'i kesintisiz geçiyorsa kabul et (küçük yazım farkı)
