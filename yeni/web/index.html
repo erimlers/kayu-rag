@@ -29,16 +29,22 @@
   <div id="akis" tabindex="-1">
     <section id="giris">
       <div class="acilis">
-        <img src="/logo" alt="Kayseri Üniversitesi logosu" width="96" height="96">
-        <h1><span>Kayseri Üniversitesi</span> Mevzuat Asistanı</h1>
-        <p>Sınav, kayıt, staj, yatay geçiş... Üniversite kurallarıyla ilgili aklına takılanı sor, cevabını resmî belgeden al.</p>
-        <p id="kapsam"></p>
+        <div>
+          <img src="/logo" alt="Kayseri Üniversitesi logosu" width="64" height="64">
+          <h1><span>Kayseri Üniversitesi</span> Mevzuat Asistanı</h1>
+          <p>Üniversiteyle ilgili sorunu sor, cevabını al, dayandığı maddeyi resmî belgede gör.</p>
+          <p id="kapsam"></p>
+        </div>
+        <figure aria-label="Örnek soru, cevap ve kaynak">
+          <div class="soru">Kaç gün gelmezsem dersten kalırım?</div>
+          <p>Teorik derslerin en az %70'ine, uygulamalı derslerin en az %80'ine devam etmelisin. <span class="no">1</span></p>
+          <a class="belge" href="/belge/lisans_onlisans_egitim_ogretim_sinav.pdf#page=6" target="_blank" rel="noopener">
+            <small>Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği, sayfa 6</small>
+            <b>Madde 21</b>
+            <span>(1) <mark>Öğrencilerin teorik derslere %70, uygulamalı derslere %80 oranında devam etmeleri zorunludur.</mark> (2) Uygulamalı veya uygulaması olan derslerde başarı esasları ilgili birim kurulunca belirlenir.</span>
+          </a>
+        </figure>
       </div>
-      <ol class="yol">
-        <li><h2>Sorunu sor</h2><div class="soru">Kaç gün gelmezsem kalırım?</div></li>
-        <li><h2>Cevabını al</h2><p>Teorik derslerin en az %70'ine devam etmelisin. <span class="no">1</span></p></li>
-        <li><h2>Resmî belgede gör</h2><p><b>Madde 21</b> <mark>Öğrencilerin teorik derslere %70 ... devam etmeleri zorunludur.</mark></p></li>
-      </ol>
       <h2>Bir konu seç</h2>
       <div id="konular" role="group" aria-label="Konular"></div>
       <div id="ornekler"></div>
