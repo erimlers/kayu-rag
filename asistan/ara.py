@@ -5,7 +5,7 @@
   3. RRF      : iki listeyi tek listede birleştirir
   4. RERANKER : en iyi adayları soruyla birlikte okuyup yeniden sıralar
 
-Çalıştır:  python3 yeni/ara.py "devamsızlık sınırı kaç"     (her aşamanın sonucunu gösterir)
+Çalıştır:  python3 asistan/ara.py "devamsızlık sınırı kaç"     (her aşamanın sonucunu gösterir)
 """
 import json
 import math
@@ -45,7 +45,7 @@ def kucult(metin: str) -> str:
 @lru_cache(maxsize=1)
 def indeksi_yukle() -> tuple[list[dict], np.ndarray]:
     if not PARCA_DOSYASI.exists():
-        raise SystemExit("İndeks yok. Önce şunu çalıştır: python3 yeni/indeksle.py")
+        raise SystemExit("İndeks yok. Önce şunu çalıştır: python3 asistan/indeksle.py")
     return json.loads(PARCA_DOSYASI.read_text(encoding="utf-8")), np.load(VEKTOR_DOSYASI)
 
 

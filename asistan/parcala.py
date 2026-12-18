@@ -3,7 +3,7 @@
 Neden? Arama motoru 24 sayfalık bir PDF'i tek seferde karşılaştıramaz.
 Her parça tek bir konuyu anlatırsa doğru kuralı bulmak kolaylaşır.
 
-Çalıştır:  python3 yeni/parcala.py
+Çalıştır:  python3 asistan/parcala.py
 """
 import re
 from collections import Counter

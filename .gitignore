@@ -3,7 +3,7 @@
 .env.*
 !.env.example
 
-# Arama indeksi ve test sonuçları: python3 yeni/indeksle.py ile yeniden üretilir
+# Arama indeksi ve test sonuçları: python3 asistan/indeksle.py ile yeniden üretilir
 db/
 
 # Python

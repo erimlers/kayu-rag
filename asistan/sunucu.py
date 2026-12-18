@@ -1,6 +1,6 @@
 """ADIM 5 - SUNUCU: Web arayüzünü açar ve soruları cevapla.py'ye iletir.
 
-Çalıştır:  python3 yeni/sunucu.py     ->  http://127.0.0.1:8000
+Çalıştır:  python3 asistan/sunucu.py     ->  http://127.0.0.1:8000
 """
 import json
 import logging

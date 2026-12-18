@@ -3,7 +3,7 @@
 Vektör = metnin anlamının sayılarla ifadesi. Anlamı yakın metinlerin sayıları da yakındır.
 Bu iş bir kez yapılır; PDF'ler değişirse yeniden çalıştırılır.
 
-Çalıştır:  python3 yeni/indeksle.py
+Çalıştır:  python3 asistan/indeksle.py
 """
 import json
 from functools import lru_cache

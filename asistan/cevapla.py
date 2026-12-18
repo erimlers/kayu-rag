@@ -5,7 +5,7 @@
   3. cevap_yaz     : Gemini yalnızca bu maddelere bakarak yazar, dayandığı cümleyi alıntılar
   4. kaniti_bul    : alıntı maddede gerçekten var mı? Sayfa numarasını da kod bulur
 
-Çalıştır:  python3 yeni/cevapla.py "kaç gün okula gelmezsem kalırım"
+Çalıştır:  python3 asistan/cevapla.py "kaç gün okula gelmezsem kalırım"
 """
 import difflib
 import json
