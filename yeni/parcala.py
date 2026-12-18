@@ -102,8 +102,28 @@ def parcala(pdf: Path) -> list[dict]:
     return parcalar
 
 
+def pdf_listesi() -> list[Path]:
+    return sorted((KOK / "data").rglob("*.pdf"))
+
+
 def tum_parcalar() -> list[dict]:
-    return [p for pdf in sorted((KOK / "data").rglob("*.pdf")) for p in parcala(pdf)]
+    return [p for pdf in pdf_listesi() for p in parcala(pdf)]
+
+
+def tum_maddeler() -> dict[str, dict]:
+    """Maddelerin bölünmemiş hali. Arama küçük parçayla yapılır, Gemini'ye maddenin tamamı verilir.
+    'sayfalar': maddenin her sayfadaki metni, ör. {"6": "...", "7": "..."}"""
+    maddeler = {}
+    for pdf in pdf_listesi():
+        for no, madde in enumerate(maddelere_ayir(pdf)):
+            sayfalar = {}
+            for satir, sayfa in madde["satirlar"]:
+                sayfalar.setdefault(str(sayfa), []).append(satir)
+            maddeler[f"{pdf.stem}#{no}"] = {
+                "dosya": pdf.name, "belge": BELGE_ADLARI.get(pdf.stem, pdf.stem), "baslik": madde["baslik"],
+                "sayfalar": {s: " ".join(satirlar) for s, satirlar in sayfalar.items()},
+            }
+    return maddeler
 
 
 if __name__ == "__main__":

@@ -11,10 +11,11 @@ from functools import lru_cache
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-from parcala import KOK, tum_parcalar
+from parcala import KOK, tum_maddeler, tum_parcalar
 
 MODEL_ADI = "intfloat/multilingual-e5-base"
 PARCA_DOSYASI = KOK / "db" / "parcalar.json"
+MADDE_DOSYASI = KOK / "db" / "maddeler.json"
 VEKTOR_DOSYASI = KOK / "db" / "vektorler.npy"
 
 
@@ -41,6 +42,7 @@ def indeksle() -> None:
     vektorler = vektore_cevir([arama_metni(p) for p in parcalar], "passage")
     PARCA_DOSYASI.parent.mkdir(exist_ok=True)
     PARCA_DOSYASI.write_text(json.dumps(parcalar, ensure_ascii=False, indent=1), encoding="utf-8")
+    MADDE_DOSYASI.write_text(json.dumps(tum_maddeler(), ensure_ascii=False, indent=1), encoding="utf-8")
     np.save(VEKTOR_DOSYASI, vektorler)
     print(f"{vektorler.shape[0]} parça, her biri {vektorler.shape[1]} sayı olarak kaydedildi.")
 
