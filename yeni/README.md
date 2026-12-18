@@ -68,17 +68,21 @@ Doğru sayfanın bulunma oranı, eski sistemle karşılaştırmalı:
 | noisy, kısa ve bozuk (60) | %76,7 / %71,7 | %90,0 / %93,3 | %95,0 / %98,3 |
 | test_locked (80) | %96,2 / %87,5 | %100 / %100 | %100 / %100 |
 
-Yazılan cevapların puanı (cevabı yazandan farklı bir model puanladı):
+Yazılan cevapların puanı (hiçbir cevabı, onu yazan model puanlamadı):
 
 | Soru seti | Puanlanan | Doğru | Kısmen | Yanlış | Dayanaksız iddia |
 |---|---|---|---|---|---|
 | dev, cevabı olan | 40/40 | %80,0 | %10,0 | %10,0 | 0 |
 | dev, cevabı olmayan | 10/10 | %100 | - | - | 0 |
 | noisy | 60/60 | %88,3 | %8,3 | %3,3 | 0 |
-| test_locked | **22/80** | 22 | 0 | 0 | 0 |
-| unanswerable | **0/30** | - | - | - | - |
+| test_locked | 80/80 | %96,2 (77) | %3,8 (3) | %0 | 0 |
+| unanswerable, cevabı olmayan | 30/30 | %76,7 (23) | %10,0 (3) | %13,3 (4) | 4 |
 
-- test_locked ve unanswerable günlük Gemini kotası bittiği için **tamamlanmadı**. 22 sorudan genel oran çıkarılamaz. Kota yenilenince `python3 yeni/test_cevap.py test_locked unanswerable` kaldığı yerden sürer.
+- **Kim puanladı:** dev ve noisy'yi `gemini-3.5-flash-lite`. Günlük kota bittiği için test_locked ve unanswerable cevaplarını Claude referans cevaplarla ve belgelerle karşılaştırarak okudu. Puanlayanlar farklı olduğundan satırlar birbiriyle birebir kıyaslanamaz. Karşılaştırma için: `gemini-4-helium` kilitli cevapların 18 tanesini puanladı, 2 tanesine (A-T19, A-T20) "kısmen" dedi; `gemini-3.5-flash-lite` 22 tanesini puanladı, 22 tanesine "doğru" dedi.
+- **Kilitli sette kısmen:** A-T19 (üstün onur sınırı eksik), A-T20 (tek ders sınavından sonra başvurulacağı eksik), C-T05 (öğrenim ücretinde KAYÜ yönergesi ile YÖK yönetmeliğinin çeliştiğini söylemiyor).
+- **Cevapsız sette yanlış:** A-U05 ("itiraz ücretsiz" dedi, belgede yazmıyor), D-U01 ve D-U02 (muafiyet sınavına başka bir kuralı uyguladı), D-U06 (yurt başvurusu sorulunca yatay geçişi anlattı). **Kısmen:** A-U06, A-U08, B-U08.
+- Sistemin en zayıf yanı budur: konu belgelerdekine benziyor ama cevap yoksa bazen "yer almıyor" demek yerine yakın bir kuralı söylüyor.
+- test_locked seti eski sistem geliştirilirken de kullanılmıştı; sıfırdan yazılmış sorularda sonuç daha düşük çıkabilir.
 - dev ve noisy cevapları, sonraki küçük düzeltmelerden (kısaltmalar, talimat) önce puanlandı.
 
 ## Sözlük
