@@ -124,7 +124,7 @@ kayu-rag/
 └── docs/                  README tanıtım GIF'i
 ```
 
-Kalan dosyalar (`mini_rag.py`, `src/`, `web/`, `config/`, `run.sh`) projenin ilk sürümüdür, karşılaştırma için duruyor.
+Projenin ilk sürümü [git geçmişinde](https://github.com/erimlers/kayu-rag/tree/28ba4eb) duruyor.
 
 ## Testler
 

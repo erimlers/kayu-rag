@@ -1,20 +1,17 @@
-# Kayseri Üniversitesi (KAYÜ) Mevzuat Danışmanı - Bağımlılıklar
-# Python 3.10+ önerilir
+# Python 3.10 veya üstü
 
-# PDF Metin Çıkarma ve İşleme
+# PDF okuma
 pymupdf>=1.23.0
 
-# Vektör Gömme (Embedding) ve İndeksleme
+# Arama: vektör ve reranker modelleri
 sentence-transformers>=2.2.0
-chromadb>=0.4.0
+numpy>=1.24
 
-# LLM Entegrasyonu (Google Gemini API - Resmi Modern SDK)
+# Gemini
 google-genai>=0.1.1
+pydantic>=2.0
+python-dotenv>=1.0.0
 
-# Web Sunucusu ve REST API
+# Web sunucusu
 fastapi>=0.100.0
 uvicorn>=0.23.0
-
-# Ortam Değişkenleri ve Yapılandırma Yönetimi
-python-dotenv>=1.0.0
-pyyaml>=6.0
