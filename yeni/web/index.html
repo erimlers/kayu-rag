@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAYÜ Mevzuat Asistanı</title>
+<link rel="icon" href="/logo">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<aside id="menu" aria-label="Sohbetler">
+  <div class="marka"><img src="/logo" alt="" width="40" height="40"><div><b>Mevzuat Asistanı</b><span>Kayseri Üniversitesi</span></div></div>
+  <button id="yeni" class="dolu" type="button">Yeni sohbet</button>
+  <nav id="sohbetler" aria-label="Sohbet geçmişi"></nav>
+  <button id="belgeAc" class="sade" type="button">Taranan belgeler</button>
+</aside>
+
+<main>
+  <header>
+    <button id="menuAc" class="sade" type="button" aria-controls="menu" aria-expanded="false">Menü</button>
+    <span id="baslik">Yeni sohbet</span>
+  </header>
+  <div id="akis" tabindex="-1">
+    <section id="giris">
+      <h1>Yönetmelikte ne yazıyor?</h1>
+      <p>Sorunu günlük dille yaz. Cevap, dayandığı maddeyle birlikte gelir; numaraya tıkla, kendin oku.</p>
+      <div id="ornekler"></div>
+    </section>
+    <div id="mesajlar" aria-live="polite"></div>
+  </div>
+  <form id="form">
+    <label for="soru" class="gizli">Sorun</label>
+    <textarea id="soru" rows="1" maxlength="500" placeholder="Sorunu yaz"></textarea>
+    <button id="gonder" class="dolu" type="submit">Sor</button>
+  </form>
+  <small>Öğrenci projesidir, resmî bağlayıcılığı yoktur. Önemli işlemlerde Öğrenci İşleri'ne danış.</small>
+</main>
+
+<aside id="kaynak" aria-label="Kaynak madde" hidden>
+  <div class="ust"><h2 id="kBaslik"></h2><button id="kKapat" class="sade" type="button">Kapat</button></div>
+  <p id="kBelge"></p>
+  <div id="kMetin" tabindex="0"></div>
+  <a id="kPdf" class="dolu" target="_blank" rel="noopener">PDF'te aç</a>
+</aside>
+
+<dialog id="belgeler" aria-labelledby="bBaslik">
+  <div class="ust"><h2 id="bBaslik">Taranan belgeler</h2><button id="bKapat" class="sade" type="button">Kapat</button></div>
+  <input id="bAra" type="search" placeholder="Belge ara" aria-label="Belge ara">
+  <ul id="bListe"></ul>
+</dialog>
+<script src="uygulama.js"></script>
+</body>
+</html>
