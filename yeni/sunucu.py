@@ -6,15 +6,17 @@ import json
 import logging
 import threading
 from contextlib import asynccontextmanager
+from collections import Counter
 from pathlib import Path
 
+import pymupdf
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from ara import madde_ara
+from ara import madde_ara, maddeleri_yukle
 from cevapla import GeminiHatasi, cevapla_adim_adim
 from parcala import BELGE_ADLARI, KOK, pdf_listesi
 
@@ -44,7 +46,7 @@ class Istek(BaseModel):
 
 @app.post("/api/sor")
 def sor(istek: Istek):
-    """Her satırı ayrı bir JSON olan akış döner: durum, durum, durum, sonuc (veya hata)."""
+    """Her satırı ayrı bir JSON olan akış döner: adim, adim, adim, sonuc (veya hata)."""
     def akis():
         try:
             with SIRA:
@@ -61,7 +63,14 @@ def sor(istek: Istek):
 
 @app.get("/api/belgeler")
 def belgeler():
-    return [{"dosya": ad, "belge": BELGE_ADLARI.get(p.stem, p.stem), "tur": p.parent.name} for ad, p in BELGELER.items()]
+    """Arayüzdeki sayılar buradan gelir; elle yazılmış sayı yoktur."""
+    madde = Counter(m["dosya"] for m in maddeleri_yukle().values() if m["baslik"])
+    liste = []
+    for ad, yol in BELGELER.items():
+        with pymupdf.open(yol) as pdf:
+            liste.append({"dosya": ad, "belge": BELGE_ADLARI.get(yol.stem, yol.stem), "sayfa": len(pdf),
+                          "madde": madde[ad], "tur": "Yönetmelik" if yol.parent.name == "yonetmelikler" else "Yönerge"})
+    return liste
 
 
 @app.get("/belge/{dosya}")

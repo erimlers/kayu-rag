@@ -183,14 +183,14 @@ def cevap_yaz(soru: str, maddeler: list[dict], sor=gemini_sor) -> dict:
 
 # ---------- HEPSİ BİRLİKTE ----------
 def cevapla_adim_adim(soru: str, gecmis: list[dict] = ()):
-    """Her aşamada ekrana bilgi verir: ("durum", metin) ... en sonda ("sonuc", cevap)."""
-    yield "durum", "Soru anlaşılıyor"
+    """Her aşama bitince ekrana ne bulunduğunu bildirir: ("adim", {...}) ... en sonda ("sonuc", cevap)."""
     ceviri = soruyu_cevir(soru, gecmis)
-    yield "durum", "İlgili maddeler aranıyor"
+    yield "adim", {"no": 1, "bilgi": ceviri.tam_soru}
     maddeler = madde_ara(soru if not gecmis else "", ceviri.tam_soru, ceviri.resmi_sorular[0])
-    yield "durum", "Cevap yazılıyor ve kaynaklar kontrol ediliyor"
-    yield "sonuc", {"soru": soru, "anlasilan": ceviri.tam_soru, "aranan": ceviri.resmi_sorular,
-                    **cevap_yaz(ceviri.tam_soru, maddeler)}
+    yield "adim", {"no": 2, "bilgi": [m["baslik"] or m["belge"] for m in maddeler]}
+    cevap = cevap_yaz(ceviri.tam_soru, maddeler)
+    yield "adim", {"no": 3, "bilgi": len(cevap["kaynaklar"])}
+    yield "sonuc", {"soru": soru, "anlasilan": ceviri.tam_soru, "aranan": ceviri.resmi_sorular, **cevap}
 
 
 def cevapla(soru: str, gecmis: list[dict] = ()) -> dict:
