@@ -98,7 +98,7 @@ def soruyu_cevir(soru: str, gecmis: list[dict] = (), sor=gemini_sor) -> Cevrilmi
     """gecmis: [{"soru": ..., "cevap": ...}]  - 'peki yüksek lisansta?' gibi devam soruları için."""
     konusma = "\n".join(f"Öğrenci: {g['soru']}\nAsistan: {g['cevap'][:400]}" for g in list(gecmis)[-3:])
     sonuc = sor(CEVIRI_MODELLERI, CEVIRI_TALIMATI, f"ÖNCEKİ KONUŞMA:\n{konusma or '(yok)'}\n\nSON MESAJ: {soru}", CevrilmisSoru)
-    sonuc.resmi_sorular = sonuc.resmi_sorular[:2]
+    sonuc.resmi_sorular = sonuc.resmi_sorular[:2] or [sonuc.tam_soru]
     return sonuc
 
 
@@ -185,7 +185,7 @@ def cevapla_adim_adim(soru: str, gecmis: list[dict] = ()):
     yield "durum", "Soru anlaşılıyor"
     ceviri = soruyu_cevir(soru, gecmis)
     yield "durum", "İlgili maddeler aranıyor"
-    maddeler = madde_ara(ceviri.tam_soru, tuple(ceviri.resmi_sorular))
+    maddeler = madde_ara(soru if not gecmis else "", ceviri.tam_soru, ceviri.resmi_sorular[0])
     yield "durum", "Cevap yazılıyor ve kaynaklar kontrol ediliyor"
     yield "sonuc", {"soru": soru, "anlasilan": ceviri.tam_soru, "aranan": ceviri.resmi_sorular,
                     **cevap_yaz(ceviri.tam_soru, maddeler)}

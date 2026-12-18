@@ -3,7 +3,8 @@
 İlk1 / İlk3 / İlk6 = doğru sayfanın ilk 1 / 3 / 6 farklı sayfa içinde olma yüzdesi.
 Ayarlar yalnızca dev ve noisy setlerine bakılarak yapılır. --kilitli, en sonda bir kez çalıştırılır.
 
-Çalıştır:  python3 yeni/test.py [--kilitli]
+Çalıştır:  python3 yeni/test.py [--kilitli] [--ceviri]
+--ceviri: test_cevap.py'nin sakladığı Gemini çevirilerini de kullanır (4. adım dahil).
 """
 import json
 import sys
@@ -30,8 +31,12 @@ def sira_bul(sonuc: list[tuple[int, float]], dogrular: set) -> int | None:
 def olc(set_adi: str) -> None:
     sorular = sorulari_oku(set_adi)
     siralar: dict[str, list] = {}
+    dosya = KOK / "db" / "test_ceviri.json"
+    ceviriler = json.loads(dosya.read_text(encoding="utf-8")) if "--ceviri" in sys.argv else {}
     for s in sorular:
-        for ad, sonuc in asamalar(s["soru"]).items():
+        c = ceviriler.get(s["soru"])
+        ek = (c["tam_soru"], c["resmi_sorular"][0]) if c else ()
+        for ad, sonuc in asamalar(s["soru"], *ek).items():
             siralar.setdefault(ad, []).append(sira_bul(sonuc, dogru_sayfalar(s)))
     print(f"\n{set_adi} ({len(sorular)} soru)")
     for ad, liste in siralar.items():

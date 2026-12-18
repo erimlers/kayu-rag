@@ -23,9 +23,8 @@ RERANKER_ADI = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 ADAY = 30               # vektör ve BM25'in her birinden alınan sonuç sayısı
 HAVUZ = 20              # reranker'ın okuduğu aday sayısı
 RRF_K = 10              # büyüdükçe ilk sıraların üstünlüğü azalır
-RERANKER_PAYI = 0.65    # son puanda reranker'ın payı; kalanı RRF'in
+RERANKER_PAYI = 0.5     # son puanda reranker'ın payı; kalanı RRF'in
 LISANSUSTU_CEZASI = 0.85
-RESMI_AGIRLIK = 0.75    # Gemini'nin çevirdiği sorunun RRF ağırlığı (öğrencinin sorusu 1.0)
 
 KISALTMALAR = {
     "gano": "genel ağırlıklı not ortalaması", "dno": "dönem not ortalaması",
@@ -114,13 +113,13 @@ def kisaltmalari_ac(soru: str) -> str:
 
 
 # ---------- 3. RRF ----------
-def rrf_birlestir(listeler: list[list[tuple[int, float]]], agirliklar: list[float]) -> list[tuple[int, float]]:
+def rrf_birlestir(*listeler: list[tuple[int, float]]) -> list[tuple[int, float]]:
     """Vektör puanı (0-1) ile BM25 puanı (0-40) toplanamaz. Bu yüzden puana değil SIRAYA bakarız:
-    her listede ağırlık / (K + sıra) puan. Birçok listede üstte olan parça kazanır."""
+    her listede 1 / (K + sıra) puan. Birçok listede üstte olan parça kazanır."""
     toplam = Counter()
-    for liste, agirlik in zip(listeler, agirliklar):
+    for liste in listeler:
         for sira, (no, _) in enumerate(liste, 1):
-            toplam[no] += agirlik / (RRF_K + sira)
+            toplam[no] += 1 / (RRF_K + sira)
     return toplam.most_common()
 
 
@@ -161,23 +160,23 @@ def duzey_ayari(soru: str, sonuclar: list[tuple[int, float]]) -> list[tuple[int,
     return sorted(ayarli, key=lambda x: -x[1])
 
 
-def asamalar(soru: str, resmi_sorular: tuple[str, ...] = ()) -> dict[str, list[tuple[int, float]]]:
-    """resmi_sorular: Gemini'nin resmi dile çevirdiği sorular (4. adım). Boşsa yalnızca öğrencinin sorusu aranır."""
-    sorular = [soru, *resmi_sorular]
+def asamalar(soru: str, tam_soru: str = "", resmi_soru: str = "") -> dict[str, list[tuple[int, float]]]:
+    """tam_soru ve resmi_soru 4. adımda Gemini'den gelir; boşsa yalnızca öğrencinin yazdığı aranır.
+    Ölçtük: resmi_soru'yu ayrıca aramak sonucu bozuyor, reranker'a okutmak ise iyileştiriyor."""
+    sorular = list(dict.fromkeys(s for s in (soru, tam_soru) if s))
     vektor = [vektor_ara(s) for s in sorular]
     kelime = [bm25_yukle().ara(kisaltmalari_ac(s)) for s in sorular]
-    agirlik = [1.0] + [RESMI_AGIRLIK] * len(resmi_sorular)
-    tum_soru = " ".join(sorular)
-    birlesik = duzey_ayari(tum_soru, rrf_birlestir(vektor + kelime, agirlik * 2))
-    okunan = f"{kisaltmalari_ac(soru)} ({resmi_sorular[0]})" if resmi_sorular else kisaltmalari_ac(soru)
+    tum_soru = " ".join([*sorular, resmi_soru])
+    birlesik = duzey_ayari(tum_soru, rrf_birlestir(*vektor, *kelime))
+    okunan = kisaltmalari_ac(resmi_soru or soru)
     return {"1. VEKTÖR": vektor[0], "2. BM25": kelime[0], "3. RRF": birlesik,
             "4. RERANKER": duzey_ayari(tum_soru, yeniden_sirala(okunan, birlesik))}
 
 
-def madde_ara(soru: str, resmi_sorular: tuple[str, ...] = (), adet: int = 6) -> list[dict]:
+def madde_ara(soru: str, tam_soru: str = "", resmi_soru: str = "", adet: int = 6) -> list[dict]:
     """En uygun maddeleri BÖLÜNMEMİŞ halleriyle döner."""
     parcalar, _ = indeksi_yukle()
-    sirali = dict.fromkeys(parcalar[no]["madde_id"] for no, _ in asamalar(soru, resmi_sorular)["4. RERANKER"])
+    sirali = dict.fromkeys(parcalar[no]["madde_id"] for no, _ in asamalar(soru, tam_soru, resmi_soru)["4. RERANKER"])
     return [maddeleri_yukle()[madde_id] for madde_id in list(sirali)[:adet]]
 
 
