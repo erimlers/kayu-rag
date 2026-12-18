@@ -58,6 +58,29 @@ python3 yeni/ara.py "devamsızlık sınırı"
 
 Aynı soru için dört aşamanın sonucunu alt alta gösterir. Hangi aşamanın neyi düzelttiğini görürsün.
 
+## Ölçülen başarı (18 Aralık 2026)
+
+Doğru sayfanın bulunma oranı, eski sistemle karşılaştırmalı:
+
+| Soru seti | İlk1 eski / yeni | İlk3 eski / yeni | İlk6 eski / yeni |
+|---|---|---|---|
+| dev (40) | %62,5 / %72,5 | %92,5 / %92,5 | %97,5 / %97,5 |
+| noisy, kısa ve bozuk (60) | %76,7 / %71,7 | %90,0 / %93,3 | %95,0 / %98,3 |
+| test_locked (80) | %96,2 / %87,5 | %100 / %100 | %100 / %100 |
+
+Yazılan cevapların puanı (cevabı yazandan farklı bir model puanladı):
+
+| Soru seti | Puanlanan | Doğru | Kısmen | Yanlış | Dayanaksız iddia |
+|---|---|---|---|---|---|
+| dev, cevabı olan | 40/40 | %80,0 | %10,0 | %10,0 | 0 |
+| dev, cevabı olmayan | 10/10 | %100 | - | - | 0 |
+| noisy | 60/60 | %88,3 | %8,3 | %3,3 | 0 |
+| test_locked | **22/80** | 22 | 0 | 0 | 0 |
+| unanswerable | **0/30** | - | - | - | - |
+
+- test_locked ve unanswerable günlük Gemini kotası bittiği için **tamamlanmadı**. 22 sorudan genel oran çıkarılamaz. Kota yenilenince `python3 yeni/test_cevap.py test_locked unanswerable` kaldığı yerden sürer.
+- dev ve noisy cevapları, sonraki küçük düzeltmelerden (kısaltmalar, talimat) önce puanlandı.
+
 ## Sözlük
 
 - **Parça:** Bir maddenin en fazla 170 kelimelik bölümü. Arama parçayla yapılır, Gemini'ye maddenin tamamı verilir.
@@ -72,4 +95,4 @@ Aynı soru için dört aşamanın sonucunu alt alta gösterir. Hangi aşamanın 
 - Yalnızca `data/` içindeki belgeleri bilir. Güncel takvimi, ücretleri ve bölüm kurallarını bilmez.
 - Alıntı kontrolü cümlenin belgede geçtiğini kanıtlar; Gemini'nin o cümleyi doğru yorumladığını kanıtlamaz. Bu yüzden kaynak cümle her zaman gösterilir.
 - Sorular ve ilgili maddeler cevap için Google Gemini'ye gönderilir. Kişisel bilgi yazma.
-- Ücretsiz Gemini kotası model başına dakikada 15 istektir. Her soru iki istek kullanır.
+- Ücretsiz Gemini kotası model başına dakikada 15 istektir, ayrıca günlük sınır vardır. Her soru iki istek kullanır. Bir modelin kotası biterse diğeri devreye girer.
