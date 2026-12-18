@@ -165,10 +165,12 @@ def asamalar(soru: str, tam_soru: str = "", resmi_soru: str = "") -> dict[str, l
     Ölçtük: resmi_soru'yu ayrıca aramak sonucu bozuyor, reranker'a okutmak ise iyileştiriyor."""
     sorular = list(dict.fromkeys(s for s in (soru, tam_soru) if s))
     vektor = [vektor_ara(s) for s in sorular]
-    kelime = [bm25_yukle().ara(kisaltmalari_ac(s)) for s in sorular]
+    # Gemini çevirisi kısaltmaları zaten açar; ikinci kez açmak 'ortalama' geçen her maddeyi öne itiyor
+    ac = (lambda s: s) if resmi_soru else kisaltmalari_ac
+    kelime = [bm25_yukle().ara(ac(s)) for s in sorular]
     tum_soru = " ".join([*sorular, resmi_soru])
     birlesik = duzey_ayari(tum_soru, rrf_birlestir(*vektor, *kelime))
-    okunan = kisaltmalari_ac(resmi_soru or soru)
+    okunan = ac(resmi_soru or soru)
     return {"1. VEKTÖR": vektor[0], "2. BM25": kelime[0], "3. RRF": birlesik,
             "4. RERANKER": duzey_ayari(tum_soru, yeniden_sirala(okunan, birlesik))}
 

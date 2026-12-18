@@ -122,7 +122,8 @@ CEVAP_TALIMATI = """Kayseri Üniversitesi öğrencilerine mevzuatı açıklayan 
 - cevap: Öğrencinin anlayacağı sade Türkçe. İlk cümlede doğrudan cevabı ver, sonra yalnızca gerekli şart ve istisnaları yaz. Her kuralın sonuna dayandığı kanıtın numarasını [1] biçiminde koy. Sayfa numarası veya dosya adı yazma. bulundu false ise ilk cümle şu kalıpta olsun: "<Sorulan bilgi> yönetmelik ve yönergelerde yer almıyor."; doğrudan ilgili bir kural varsa ikinci cümlede kanıtıyla belirt, yoksa başka bir şey yazma.
 
 Dikkat:
-- Soru tek kelime veya yarım cümleyse o konudaki temel kuralları özetle.
+- Soru tek kelime veya yarım cümleyse o konudaki temel kuralları özetle: tanımı, sayısal sınırları (puan, süre, hak sayısı) ve uyulmazsa ne olacağını atlama.
+- Öğrenci genel bir soru sorduysa ve maddelerde yalnızca özel bir programın (ör. çift anadal, yaz okulu, staj) kuralı varsa, bunu genel kural gibi sunma: genel kuralın verilen maddelerde bulunmadığını söyle, sonra hangi program için geçerli olduğunu belirterek aktar.
 - Öğrenci yüksek lisans veya doktora demediyse ön lisans/lisans kurallarını anlat. Yalnızca lisansüstü kuralı varsa bunun lisansüstü için olduğunu belirt.
 - KAYÜ yönergesi ile YÖK yönetmeliği aynı konudaysa önce KAYÜ kuralını ver.
 - Farklı belgelerin kurallarını tek kuralmış gibi birleştirme; hangi durum için geçerli olduğunu söyle."""
@@ -176,6 +177,7 @@ def cevap_yaz(soru: str, maddeler: list[dict], sor=gemini_sor) -> dict:
     gecerli = {k["no"] for k in kaynaklar}
     cevap = re.sub(r"\[(\d+(?:\s*,\s*\d+)*)\]", lambda m: "".join(
         f"[{n}]" for n in re.findall(r"\d+", m.group(1)) if int(n) in gecerli), g.cevap)
+    cevap = re.sub(r"(?:\s*,)*\s+(?=[.,;](?:\s|$))", "", cevap)     # silinen numaradan kalan " , ." temizliği
     return {"cevap": cevap.strip() or BULUNAMADI, "bulundu": g.bulundu, "kaynaklar": kaynaklar, "dogrulanamayan": dogrulanamayan}
 
 
