@@ -17,7 +17,7 @@ from functools import lru_cache
 import numpy as np
 from sentence_transformers import CrossEncoder
 
-from indeksle import PARCA_DOSYASI, VEKTOR_DOSYASI, arama_metni, vektore_cevir
+from indeksle import MADDE_DOSYASI, PARCA_DOSYASI, VEKTOR_DOSYASI, arama_metni, vektore_cevir
 
 RERANKER_ADI = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
 ADAY = 30               # vektör ve BM25'in her birinden alınan sonuç sayısı
@@ -25,6 +25,7 @@ HAVUZ = 20              # reranker'ın okuduğu aday sayısı
 RRF_K = 10              # büyüdükçe ilk sıraların üstünlüğü azalır
 RERANKER_PAYI = 0.65    # son puanda reranker'ın payı; kalanı RRF'in
 LISANSUSTU_CEZASI = 0.85
+RESMI_AGIRLIK = 0.75    # Gemini'nin çevirdiği sorunun RRF ağırlığı (öğrencinin sorusu 1.0)
 
 KISALTMALAR = {
     "gano": "genel ağırlıklı not ortalaması", "dno": "dönem not ortalaması",
@@ -47,6 +48,11 @@ def indeksi_yukle() -> tuple[list[dict], np.ndarray]:
     if not PARCA_DOSYASI.exists():
         raise SystemExit("İndeks yok. Önce şunu çalıştır: python3 yeni/indeksle.py")
     return json.loads(PARCA_DOSYASI.read_text(encoding="utf-8")), np.load(VEKTOR_DOSYASI)
+
+
+@lru_cache(maxsize=1)
+def maddeleri_yukle() -> dict[str, dict]:
+    return json.loads(MADDE_DOSYASI.read_text(encoding="utf-8"))
 
 
 def vektor_ara(soru: str) -> list[tuple[int, float]]:
@@ -108,13 +114,13 @@ def kisaltmalari_ac(soru: str) -> str:
 
 
 # ---------- 3. RRF ----------
-def rrf_birlestir(*listeler: list[tuple[int, float]]) -> list[tuple[int, float]]:
+def rrf_birlestir(listeler: list[list[tuple[int, float]]], agirliklar: list[float]) -> list[tuple[int, float]]:
     """Vektör puanı (0-1) ile BM25 puanı (0-40) toplanamaz. Bu yüzden puana değil SIRAYA bakarız:
-    her listede 1 / (K + sıra) puan. İki listede de üstte olan parça kazanır."""
+    her listede ağırlık / (K + sıra) puan. Birçok listede üstte olan parça kazanır."""
     toplam = Counter()
-    for liste in listeler:
+    for liste, agirlik in zip(listeler, agirliklar):
         for sira, (no, _) in enumerate(liste, 1):
-            toplam[no] += 1 / (RRF_K + sira)
+            toplam[no] += agirlik / (RRF_K + sira)
     return toplam.most_common()
 
 
@@ -155,18 +161,24 @@ def duzey_ayari(soru: str, sonuclar: list[tuple[int, float]]) -> list[tuple[int,
     return sorted(ayarli, key=lambda x: -x[1])
 
 
-def asamalar(soru: str) -> dict[str, list[tuple[int, float]]]:
-    acik = kisaltmalari_ac(soru)
-    vektor = vektor_ara(soru)
-    kelime = bm25_yukle().ara(acik)
-    birlesik = duzey_ayari(soru, rrf_birlestir(vektor, kelime))
-    return {"1. VEKTÖR": vektor, "2. BM25": kelime, "3. RRF": birlesik,
-            "4. RERANKER": duzey_ayari(soru, yeniden_sirala(acik, birlesik))}
+def asamalar(soru: str, resmi_sorular: tuple[str, ...] = ()) -> dict[str, list[tuple[int, float]]]:
+    """resmi_sorular: Gemini'nin resmi dile çevirdiği sorular (4. adım). Boşsa yalnızca öğrencinin sorusu aranır."""
+    sorular = [soru, *resmi_sorular]
+    vektor = [vektor_ara(s) for s in sorular]
+    kelime = [bm25_yukle().ara(kisaltmalari_ac(s)) for s in sorular]
+    agirlik = [1.0] + [RESMI_AGIRLIK] * len(resmi_sorular)
+    tum_soru = " ".join(sorular)
+    birlesik = duzey_ayari(tum_soru, rrf_birlestir(vektor + kelime, agirlik * 2))
+    okunan = f"{kisaltmalari_ac(soru)} ({resmi_sorular[0]})" if resmi_sorular else kisaltmalari_ac(soru)
+    return {"1. VEKTÖR": vektor[0], "2. BM25": kelime[0], "3. RRF": birlesik,
+            "4. RERANKER": duzey_ayari(tum_soru, yeniden_sirala(okunan, birlesik))}
 
 
-def ara(soru: str, adet: int = 6) -> list[dict]:
+def madde_ara(soru: str, resmi_sorular: tuple[str, ...] = (), adet: int = 6) -> list[dict]:
+    """En uygun maddeleri BÖLÜNMEMİŞ halleriyle döner."""
     parcalar, _ = indeksi_yukle()
-    return [{**parcalar[no], "puan": puan} for no, puan in asamalar(soru)["4. RERANKER"][:adet]]
+    sirali = dict.fromkeys(parcalar[no]["madde_id"] for no, _ in asamalar(soru, resmi_sorular)["4. RERANKER"])
+    return [maddeleri_yukle()[madde_id] for madde_id in list(sirali)[:adet]]
 
 
 if __name__ == "__main__":
