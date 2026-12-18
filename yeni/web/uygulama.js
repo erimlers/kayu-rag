@@ -30,15 +30,13 @@ function oge(ad, ozellikler = {}, ...cocuklar) {
   return o;
 }
 
-// Altta kısa süre görünen bildirim; istenirse bir düğmesi olur ("Geri al")
+// Altta kısa süre görünen bildirim
 let bildirimSuresi;
-function bildir(metin, dugme, islem) {
-  const b = $("bildirim");
-  b.replaceChildren(metin);
-  if (dugme) b.append(oge("button", { className: "sade", type: "button", onclick: () => { b.classList.remove("acik"); islem(); } }, dugme));
-  b.classList.add("acik");
+function bildir(metin) {
+  $("bildirim").textContent = metin;
+  $("bildirim").classList.add("acik");
   clearTimeout(bildirimSuresi);
-  bildirimSuresi = setTimeout(() => b.classList.remove("acik"), dugme ? 6000 : 2500);
+  bildirimSuresi = setTimeout(() => $("bildirim").classList.remove("acik"), 2500);
 }
 
 // ---------- Cevabı ekrana yazma ----------
@@ -137,17 +135,37 @@ function adimlarOgesi() {
     $("akis").scrollTop = $("akis").scrollHeight;
   } };
 }
+// Sohbetleri "Bugün / Son 7 gün / Daha eski" başlıkları altında gösterir
+function tarihGrubu(tarih) {
+  const bugun = new Date().setHours(0, 0, 0, 0);
+  return tarih >= bugun ? "Bugün" : tarih >= bugun - 6 * 864e5 ? "Son 7 gün" : "Daha eski";
+}
 function menuCiz() {
-  $("sohbetler").replaceChildren(...sohbetler.map((s) => oge("div", { className: s === acik ? "secili" : "" },
-    oge("button", { className: "sade", type: "button", onclick: () => sohbetAc(s) }, s.ad),
-    oge("button", { className: "sade", type: "button", ariaLabel: `${s.ad} sohbetini sil`, onclick: () => {
-      if (bekliyor) return;
-      const sira = sohbetler.indexOf(s);
-      sohbetler.splice(sira, 1);
-      kaydet();
-      if (s === acik) sohbetAc(null); else menuCiz();
-      bildir("Sohbet silindi", "Geri al", () => { sohbetler.splice(sira, 0, s); kaydet(); menuCiz(); });
-    } }, "Sil"))));
+  const ogeler = [];
+  let grup = "";
+  for (const s of sohbetler) {
+    const g = tarihGrubu(s.tarih || 0);
+    if (g !== grup) ogeler.push(oge("h2", {}, (grup = g)));
+    ogeler.push(oge("div", { className: s === acik ? "secili" : "" },
+      oge("button", { className: "sade", type: "button", title: s.ad, onclick: () => sohbetAc(s) }, s.ad),
+      oge("button", { className: "sade", type: "button", ariaLabel: `${s.ad} sohbetini sil`, onclick: () => silSor(s) }, "Sil")));
+  }
+  if (!ogeler.length) ogeler.push(oge("h2", {}, "Sohbetlerin"), oge("p", {}, "Sorduğun sorular burada birikir. Yalnızca bu tarayıcıda saklanır."));
+  $("sohbetler").replaceChildren(...ogeler);
+}
+function silSor(s) {
+  if (bekliyor) return bildir("Önce bu cevabın bitmesini bekle");
+  const kutu = $("silOnay");
+  $("sAd").textContent = s.ad;
+  kutu.returnValue = "";
+  kutu.onclose = () => {
+    if (kutu.returnValue !== "sil") return;
+    sohbetler = sohbetler.filter((x) => x !== s);
+    kaydet();
+    if (s === acik) sohbetAc(null); else menuCiz();
+    bildir("Sohbet silindi");
+  };
+  kutu.showModal();
 }
 function menuGoster(goster) {
   $("menu").classList.toggle("acik", goster);
@@ -169,7 +187,7 @@ async function sor(soru) {
   bekliyor = true;
   $("gonder").disabled = true;
   if (!acik) {
-    acik = { ad: soru.slice(0, 60), mesajlar: [] };
+    acik = { ad: soru.slice(0, 60), tarih: Date.now(), mesajlar: [] };
     sohbetler.unshift(acik);
     ciz();
   }
@@ -276,6 +294,11 @@ async function belgeYukle() {
   belgeler = await yanit.json();
   const topla = (alan) => belgeler.reduce((t, b) => t + b[alan], 0);
   $("kapsam").textContent = `${belgeler.length} resmî belge, ${topla("sayfa")} sayfa, ${topla("madde")} madde taranır.`;
+  $("belgeMenu").replaceChildren(...["Yönetmelik", "Yönerge"].map((tur) => {
+    const l = belgeler.filter((b) => b.tur === tur);
+    return oge("details", { open: tur === "Yönetmelik" }, oge("summary", {}, tur === "Yönerge" ? "Yönerge ve esaslar" : "Yönetmelikler", oge("span", {}, String(l.length))),
+      ...l.map((b) => oge("a", { href: `/belge/${encodeURIComponent(b.dosya)}`, target: "_blank", rel: "noopener", title: `${b.belge}, ${b.sayfa} sayfa` }, b.belge)));
+  }));
 }
 belgeYukle().catch(() => {});      // olmazsa liste açılınca yeniden denenir
 $("belgeAc").onclick = async () => {

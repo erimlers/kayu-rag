@@ -43,25 +43,45 @@ button { cursor: pointer; }
 #sohbetler button:first-child { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #sohbetler button:last-child { font-size: 14px; opacity: 0; }
 #sohbetler div:hover button:last-child, #sohbetler button:last-child:focus-visible { opacity: 1; }
-#belgeAc { text-align: left; }
+#menu h2 { margin: 10px 10px 4px; font-size: 14px; font-weight: 600; color: var(--soluk); }
+#sohbetler p { margin: 0 10px; font-size: 15px; color: var(--soluk); }
+#sohbetler { flex: 1 1 40%; min-height: 120px; }
+#resmi { flex: 0 1 auto; max-height: 50%; display: flex; flex-direction: column; border-top: 1px solid #cbe2ef; padding-top: 4px; }
+#resmi .ust { align-items: center; }
+#resmi .ust h2 { margin: 0 10px; }
+#belgeAc { font-size: 14px; }
+#belgeMenu { overflow-y: auto; }
+summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 6px 10px; border-radius: 10px; font-weight: 600; font-size: 15px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary span { min-width: 26px; padding: 1px 8px; border-radius: 12px; background: #cfe8f6; font-size: 14px; text-align: center; }
+summary:hover, #belgeMenu a:hover { background: #d9edf8; }
+#belgeMenu a { display: block; padding: 8px 10px; border-radius: 10px; color: inherit; font-size: 14px; line-height: 1.35; text-decoration: none; }
 
 /* Sohbet */
 main { flex: 1; display: flex; flex-direction: column; }
 header { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 6px 20px; border-bottom: 1px solid var(--cizgi); }
 #baslik { font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #menuAc { display: none; }
-#akis { flex: 1; overflow-y: auto; padding: 28px 20px; outline: 0; }
+#akis { flex: 1; overflow-y: auto; padding: 20px; outline: 0; }
 #mesajlar { max-width: 720px; margin-inline: auto; }
 #giris { max-width: 900px; margin-inline: auto; }
-.tanitim { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
-h1 { font-size: clamp(34px, 4.4vw, 48px); line-height: 1.05; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
-.tanitim p { margin-top: 14px; max-width: 42ch; font-size: 18px; color: var(--soluk); }
-.tanitim #kapsam { min-height: 1.6em; font-size: 15px; font-weight: 600; color: var(--menu-yazi); }
-figure { margin: 0; padding: 22px; border-radius: 20px; background: var(--menu); }
-figure .soru { margin-bottom: 12px; background: var(--ana); color: var(--ana-yazi); font-size: 15px; }
-blockquote { margin: 0; padding: 14px 16px; border-radius: 4px 16px 16px; background: #fff; font-size: 15px; line-height: 1.75; }
-figcaption { margin-top: 10px; font-size: 14px; color: var(--soluk); }
-#giris h2 { margin: 34px 0 12px; font-size: 20px; }
+.acilis { padding: 20px; border-radius: 24px; background: linear-gradient(180deg, #d5edfa, var(--menu)); text-align: center; }
+.acilis img { width: 72px; height: 72px; border-radius: 50%; background: #fff; box-shadow: 0 6px 20px rgb(47 134 189 / .25); animation: buyu .5s cubic-bezier(.2, 1.3, .4, 1); }
+h1 { margin-top: 8px; font-size: clamp(34px, 4.6vw, 50px); line-height: 1.05; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
+h1 span { display: block; margin-bottom: 6px; font-size: .46em; letter-spacing: 0; font-weight: 600; }
+.acilis p { margin: 10px auto 0; max-width: 60ch; font-size: 18px; text-wrap: balance; }
+.acilis #kapsam { min-height: 1.6em; margin-top: 10px; font-size: 15px; font-weight: 600; color: #2f6288; }
+/* Sor -> cevap al -> belgede gör */
+.yol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 14px 0 0; padding: 0 12px; list-style: none; }
+.yol li { position: relative; padding: 14px 0; animation: gel .4s both; }
+.yol li:nth-child(2) { animation-delay: .15s; }
+.yol li:nth-child(3) { animation-delay: .3s; }
+.yol li + li::before { content: ""; position: absolute; left: -20px; top: 24px; width: 9px; height: 9px; border: solid #6db7de; border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+#giris .yol h2 { margin: 0 0 8px; font-size: 17px; }
+.yol p { font-size: 15px; }
+.yol .soru { margin: 0; padding: 8px 14px; border-radius: 14px 14px 14px 4px; background: var(--ana); color: var(--ana-yazi); font-size: 15px; }
+.yol mark { animation-delay: .9s; }
+#giris h2 { margin: 24px 0 12px; font-size: 20px; }
 #konular { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 #konular button { display: grid; justify-items: start; align-content: space-between; gap: 12px; min-height: 92px; padding: 12px; border: 2px solid transparent; border-radius: 14px; background: var(--yuzey); text-align: left; font-size: 15px; font-weight: 600; line-height: 1.25; transition: background .15s, transform .15s; }
 #konular button:hover { background: var(--menu); transform: translateY(-2px); }
@@ -108,6 +128,7 @@ figcaption { margin-top: 10px; font-size: 14px; color: var(--soluk); }
 .adimlar .yavas::before { display: none; }
 .soru, .cevap { animation: gel .3s both; }
 @keyframes gel { from { opacity: 0; transform: translateY(8px); } }
+@keyframes buyu { from { opacity: 0; transform: scale(.7); } }
 @keyframes belir { from { opacity: 0; } }
 @keyframes don { to { transform: rotate(1turn); } }
 @keyframes kay { from { transform: translateX(30px); opacity: 0; } }
@@ -118,7 +139,6 @@ figcaption { margin-top: 10px; font-size: 14px; color: var(--soluk); }
 #sayac { align-self: center; font-size: 14px; color: #8a5a00; }
 #bildirim { position: fixed; left: 50%; bottom: 110px; z-index: 9; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 8px 18px; min-height: 48px; border-radius: 14px; background: #24405c; color: #fff; font-weight: 500; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity .2s, transform .2s, visibility .2s; }
 #bildirim.acik { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
-#bildirim button { text-decoration: underline; text-underline-offset: 3px; }
 #form { width: calc(100% - 40px); max-width: 720px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px; border: 2px solid var(--cizgi); border-radius: 16px; background: var(--zemin); }
 #form:focus-within { border-color: var(--ana); }
 #soru { flex: 1; max-height: 160px; padding: 9px 10px; border: 0; outline: 0; background: none; resize: none; }
@@ -132,6 +152,13 @@ main > small { padding: 8px 20px 12px; text-align: center; font-size: 13px; colo
 mark { background: linear-gradient(var(--isaret), var(--isaret)) no-repeat 0 0 / 100% 100%; animation: isaretle .6s .15s both; color: inherit; border-radius: 3px; padding: 2px 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
 dialog { width: min(640px, calc(100% - 32px)); max-height: 80vh; padding: 22px; border: 0; border-radius: 18px; background: var(--zemin); color: var(--yazi); }
+dialog[open] { animation: gel .2s; }
+#silOnay { width: min(420px, calc(100% - 32px)); }
+#silOnay h2 { font-size: 20px; line-height: 1.3; }
+#silOnay p { margin: 10px 0 20px; color: var(--soluk); overflow-wrap: anywhere; }
+#silOnay form { display: flex; justify-content: flex-end; gap: 8px; }
+.dolu.sil { background: #b9504b; color: #fff; }
+.dolu.sil:hover { background: #a3433e; }
 dialog::backdrop { background: rgb(60 95 125 / .3); }
 #bAra { width: 100%; min-height: 44px; margin: 12px 0; padding: 8px 14px; border: 2px solid var(--cizgi); border-radius: 10px; background: none; }
 #bListe { margin: 0; padding: 0; list-style: none; }
@@ -145,7 +172,8 @@ dialog::backdrop { background: rgb(60 95 125 / .3); }
   #menu { position: fixed; inset: 0 auto 0 0; z-index: 4; transform: translateX(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
   #menu.acik { transform: none; visibility: visible; box-shadow: 0 0 40px rgb(60 95 125 / .25); }
   #sohbetler button:last-child { opacity: 1; }
-  .tanitim { grid-template-columns: minmax(0, 1fr); }
+  .yol { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .yol li + li::before { display: none; }
   #konular { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #akis { padding-inline: 16px; }
   header { padding-inline: 8px; }
