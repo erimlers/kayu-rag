@@ -46,5 +46,5 @@ def olc(set_adi: str) -> None:
 
 
 if __name__ == "__main__":
-    for ad in ["test_locked"] if "--kilitli" in sys.argv else ["dev", "noisy"]:
+    for ad in ["test_locked"] if "--kilitli" in sys.argv else ["dev", "noisy", "formasyon"]:
         olc(ad)
