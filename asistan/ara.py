@@ -112,6 +112,13 @@ def kisaltmalari_ac(soru: str) -> str:
     return " ".join([soru, *ekler])
 
 
+def myp_ac(soru: str) -> str:
+    """'MYP notları' -> 'mikro yeterlilik programı notları'. Belgede "MYP" az geçer; BM25 nadir kelimeye çok puan
+    verdiği için asıl kuralı değil, kısaltmanın yazıldığı maddeleri öne itiyordu. Bu yüzden eklemek yerine değiştiriyoruz."""
+    soru = re.sub(r"\s*\(MYP\)", "", soru, flags=re.IGNORECASE)
+    return re.sub(r"\bMYP\b", "mikro yeterlilik programı", soru, flags=re.IGNORECASE)
+
+
 # ---------- 3. RRF ----------
 def rrf_birlestir(*listeler: list[tuple[int, float]]) -> list[tuple[int, float]]:
     """Vektör puanı (0-1) ile BM25 puanı (0-40) toplanamaz. Bu yüzden puana değil SIRAYA bakarız:
@@ -163,6 +170,7 @@ def duzey_ayari(soru: str, sonuclar: list[tuple[int, float]]) -> list[tuple[int,
 def asamalar(soru: str, tam_soru: str = "", resmi_soru: str = "") -> dict[str, list[tuple[int, float]]]:
     """tam_soru ve resmi_soru 4. adımda Gemini'den gelir; boşsa yalnızca öğrencinin yazdığı aranır.
     Ölçtük: resmi_soru'yu ayrıca aramak sonucu bozuyor, reranker'a okutmak ise iyileştiriyor."""
+    soru, tam_soru, resmi_soru = myp_ac(soru), myp_ac(tam_soru), myp_ac(resmi_soru)
     sorular = list(dict.fromkeys(s for s in (soru, tam_soru) if s))
     vektor = [vektor_ara(s) for s in sorular]
     # Gemini çevirisi kısaltmaları zaten açar; ikinci kez açmak 'ortalama' geçen her maddeyi öne itiyor
