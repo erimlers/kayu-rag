@@ -89,6 +89,7 @@ CEVIRI_TALIMATI = f"""Bir üniversitenin mevzuat arama motoruna yardım ediyorsu
 
 tam_soru: Öğrencinin son mesajının tek başına anlaşılır hali. Önceki konuşmaya gönderme yapıyorsa ("peki doktorada?") konuyu oradan tamamla. Zaten anlaşılırsa yalnızca yazım hatalarını düzelt.
 resmi_sorular: Aynı sorunun yönetmelik diliyle yazılmış 2 farklı, kısa arama ifadesi. Günlük sözcüklerin resmi karşılığını kullan (hoca: öğretim elemanı, okulu bırakmak: kayıt sildirme).
+Kısaltmalar: MYP = Mikro Yeterlilik Programı, ÇAP = Çift Anadal Programı, İME = İşletmede Mesleki Eğitim. Anlamını bilmediğin kısaltmayı açma, olduğu gibi bırak.
 Soruda olmayan sayı, süre veya kural ekleme.
 
 Aranan belgeler: {"; ".join(BELGE_ADLARI.values())}"""

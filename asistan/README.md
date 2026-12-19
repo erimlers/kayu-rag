@@ -1,6 +1,6 @@
 # KAYÜ Mevzuat Asistanı: nasıl çalışır?
 
-Öğrencinin sorusunu 19 resmi belgede arar, bulduğu maddelere dayanarak cevap yazar ve dayandığı cümleyi gösterir. Bu yönteme **RAG** denir: önce *bul*, sonra *cevapla*.
+Öğrencinin sorusunu 20 resmi belgede arar, bulduğu maddelere dayanarak cevap yazar ve dayandığı cümleyi gösterir. Bu yönteme **RAG** denir: önce *bul*, sonra *cevapla*.
 
 ## Bir sorunun yolculuğu
 
@@ -58,9 +58,9 @@ python3 asistan/ara.py "devamsızlık sınırı"
 
 Aynı soru için dört aşamanın sonucunu alt alta gösterir. Hangi aşamanın neyi düzelttiğini görürsün.
 
-## Ölçülen başarı (18 Aralık 2026)
+## Ölçülen başarı
 
-Doğru sayfanın bulunma oranı. "Eski", projenin [ilk sürümüdür](https://github.com/erimlers/kayu-rag/tree/28ba4eb):
+Doğru sayfanın bulunma oranı (18 Aralık 2026, 19 belge). "Eski", projenin [ilk sürümüdür](https://github.com/erimlers/kayu-rag/tree/28ba4eb):
 
 | Soru seti | İlk1 eski / yeni | İlk3 eski / yeni | İlk6 eski / yeni |
 |---|---|---|---|
@@ -68,23 +68,30 @@ Doğru sayfanın bulunma oranı. "Eski", projenin [ilk sürümüdür](https://gi
 | noisy, kısa ve bozuk (60) | %76,7 / %71,7 | %90,0 / %93,3 | %95,0 / %98,3 |
 | test_locked (80) | %96,2 / %87,5 | %100 / %100 | %100 / %100 |
 
-Yazılan cevapların puanı (hiçbir cevabı, onu yazan model puanlamadı):
+**20. belge eklendikten sonra (19 Aralık 2026):** Pedagojik Formasyon Esasları eklenip arama yeniden ölçüldü. İlk 3 ve ilk 6 oranları üç sette de aynı kaldı. İlk 1'de noisy %71,7'den %70,0'a indi, test_locked %87,5'ten %88,8'e çıktı; ikisi de birer soruluk fark. Yeni belge için yazılan 6 soruda (`eval/formasyon.json`) doğru sayfa 5 soruda ilk 3'te, 6 soruda ilk 6'da.
 
-| Soru seti | Puanlanan | Doğru | Kısmen | Yanlış | Dayanaksız iddia |
-|---|---|---|---|---|---|
-| dev, cevabı olan | 40/40 | %80,0 | %10,0 | %10,0 | 0 |
-| dev, cevabı olmayan | 10/10 | %100 | - | - | 0 |
-| noisy | 60/60 | %88,3 | %8,3 | %3,3 | 0 |
-| test_locked | 80/80 | %96,2 (77) | %3,8 (3) | %0 | 0 |
-| unanswerable, cevabı olmayan (düzeltmeden sonra) | 30/30 | %96,7 (29) | %0 | %3,3 (1) | 0 |
+Yazılan cevapların puanı (19 Aralık 2026, yeni talimatla):
 
-- **Kim puanladı:** dev ve noisy'yi `gemini-3.5-flash-lite`. Günlük kota bittiği için test_locked ve unanswerable cevaplarını Claude referans cevaplarla ve belgelerle karşılaştırarak okudu. Puanlayanlar farklı olduğundan satırlar birbiriyle birebir kıyaslanamaz. Karşılaştırma için: `gemini-4-helium` kilitli cevapların 18 tanesini puanladı, 2 tanesine (A-T19, A-T20) "kısmen" dedi; `gemini-3.5-flash-lite` 22 tanesini puanladı, 22 tanesine "doğru" dedi.
-- **Kilitli sette kısmen:** A-T19 (üstün onur sınırı eksik), A-T20 (tek ders sınavından sonra başvurulacağı eksik), C-T05 (öğrenim ücretinde KAYÜ yönergesi ile YÖK yönetmeliğinin çeliştiğini söylemiyor).
+| Soru seti | Puanlanan | Doğru | Kısmen | Yanlış |
+|---|---|---|---|---|
+| dev, cevabı olan | 40/40 | %85,0 (34) | %10,0 (4) | %5,0 (2) |
+| dev, cevabı olmayan | 10/10 | %100 (10) | %0 | %0 |
+| noisy | 60/60 | %90,0 (54) | %8,3 (5) | %1,7 (1) |
+| test_locked | 80/80 | %97,5 (78) | %2,5 (2) | %0 |
+| unanswerable, cevabı olmayan (18 Aralık) | 30/30 | %96,7 (29) | %0 | %3,3 (1) |
+
+- **Kim puanladı:** Hepsini Claude, cevapları referans cevaplarla karşılaştırarak, kararsız kaldığında belgedeki maddeye bakarak okudu. İkinci bir puanlayan yok. Önceki ölçümde dev %80,0 ve noisy %88,3 idi ama onları `gemini-3.5-flash-lite` puanlamıştı; puanlayan değiştiği için aradaki fark kesin bir iyileşme sayılmaz. test_locked'ı önceki ölçümde de Claude okumuştu (%96,2).
+- **Belgeyle uyuşmayan referanslar:** dev setinde 16, 17, 33, 38, 39 ve 40. soruların `dogru_cevap` alanı belgelerde yazanla uyuşmuyor (örneğin 33 devamsızlık notuna FD diyor, yönetmelikte NT yazıyor). Bu 6 soruda belge esas alındı ve cevaplar doğru sayıldı. Referansa birebir bakılsaydı dev %70,0 (28/40) olurdu.
+- **Belge sayısı:** noisy'nin 52 cevabı ve unanswerable 19 belgeyle, kalan bütün cevaplar 20 belgeyle yazıldı.
+- **Yanlış (3):** D-N10 ("MYP dersi" için en az 10 öğrenci kuralına "yer almıyor" diyor), dev 21 (lisanstaki 45 kredi sınırını bulamayıp "yer almıyor" diyor), dev 23 (ders muafiyeti puanı olan 50'yi hazırlık muafiyeti puanı gibi veriyor).
+- **Kısmen (11):** dev 22, 27, 35, 36; noisy B-N03, C-N15, D-N03, D-N07, D-N11; test_locked A-T20 (tek ders sınavından sonra başvurulacağı eksik), C-T05 (KAYÜ yönergesi ile YÖK yönetmeliğinin çeliştiğini söylemiyor).
+- **Alıntı kontrolü:** dev, noisy ve test_locked setlerindeki 190 cevapta 303 alıntı belgede bulundu, 3 alıntı bulunamadığı için silindi. Bu yüzden dev 10 ve A-T06 doğru cevap veriyor ama kaynak gösteremiyor.
 - **Cevapsız set, düzeltmeden önce ve sonra:** İlk ölçümde 30 sorunun 23'ü doğru, 3'ü kısmen, 4'ü yanlıştı. Sistem cevap yoksa benzer bir kuralı anlatıyordu (yurt başvurusu sorulunca yatay geçiş tarihleri gibi). `cevapla.py` içinde Gemini artık cevaptan önce ne sorulduğunu ve maddenin tam o konuyu anlatıp anlatmadığını yazıyor. Sonuç 29 doğru, 1 yanlış: D-U02, muafiyet *sınavı* sorulunca genel muafiyet itirazının süresini veriyor.
 - Düzeltme bu 30 soruya bakılarak yapıldığı için sistemin görmediği 20 soruyla da denendi: cevabı olmayan 14 sorunun hiçbirinde uydurma kural yok; cevabı olan 6 sorunun 5'i doğru, 1'i kısmen (stajı işletmede mesleki eğitim maddesiyle cevapladı).
-- **Yan etki kontrolü yarım:** noisy setinden 52 soru yeni talimatla yeniden yazıldı, hiçbirinde yanlışlıkla "yer almıyor" denmedi. Günlük kota bittiği için kalan 8 soru, dev ve test_locked yeniden yazılamadı; tablodaki puanları düzeltmeden öncesine aittir.
+- **Yan etki kontrolü tamamlandı:** Cevabı olan 180 sorunun hepsi yeni talimatla yeniden yazıldı. 5 cevap bilginin yer almadığını söylüyor. İkisi yanlış (D-N10, dev 21), biri eksik (dev 27), ikisinde bilgi gerçekten belgelerde yok (dev 39, 40). D-N10 düzeltmenin yan etkisi: doğru madde Gemini'ye gitti ama "MYP" soru çevirisinde "merkezî yerleştirme puanı" sanıldığı için cevap sayılmadı; eski talimat bu soruyu doğru cevaplıyordu. dev 21'de ise arama doğru maddeyi bulamadı.
+- **D-N10 ölçümden sonra düzeltildi:** Soru çevirisine kısaltmaların açılımı eklendi, arama da "MYP" yerine "mikro yeterlilik programı" arıyor. D-N10 ve 3 yeni MYP sorusu denendi, dördü de doğru cevaplandı. noisy soruları yeni çeviriyle yeniden arandı: ilk 3'te 56/60 aynı kaldı, ilk 6'da 59'dan 60'a çıktı. Tablodaki cevap puanları bu düzeltmeden öncesine aittir.
+- **Eskiye göre kötüleşen 4 soru:** D-N10, dev 21, D-N03 (AKTS'nin iş yükü ölçüsü olduğunu artık söylemiyor), D-N07 (DD/DC notları için değişim programı şartını herkese uyguluyor).
 - test_locked seti eski sistem geliştirilirken de kullanılmıştı; sıfırdan yazılmış sorularda sonuç daha düşük çıkabilir.
-- dev ve noisy cevapları, sonraki küçük düzeltmelerden (kısaltmalar, talimat) önce puanlandı.
 
 ## Sözlük
 

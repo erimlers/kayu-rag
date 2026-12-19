@@ -1,0 +1,50 @@
+[
+  {
+    "id": "F-01",
+    "soru": "Pedagojik formasyon almak zorunlu mu, almazsam mezun olamaz mıyım?",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 3,
+    "dogru_cevap": "Zorunlu değil, isteğe bağlıdır; mezuniyet için şart değildir"
+  },
+  {
+    "id": "F-02",
+    "soru": "formasyona bahar döneminde başvurabilir miyim",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 3,
+    "dogru_cevap": "Hayır, ilk kez almak için yalnızca güz yarıyılı öncesinde başvurulur"
+  },
+  {
+    "id": "F-03",
+    "soru": "formasyon kaçıncı sınıfta başlıyor",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 3,
+    "dogru_cevap": "Üçüncü yarıyıldan (2. sınıf güz) itibaren"
+  },
+  {
+    "id": "F-04",
+    "soru": "Diplomamda formasyon yazması için kaç AKTS ders almam gerekiyor?",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 3,
+    "dogru_cevap": "Dersler grubunun tamamı, 40 AKTS"
+  },
+  {
+    "id": "F-05",
+    "soru": "formasyonu bırakmak istiyorum ne yapmalıyım",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 6,
+    "dogru_cevap": "Kayıt yenileme ve ekle-sil süresi içinde dilekçeyle Öğrenci İşleri Daire Başkanlığına başvurulur"
+  },
+  {
+    "id": "F-06",
+    "soru": "formasyon dersleri not ortalamamı etkiler mi",
+    "cevapsiz": false,
+    "beklenen_dosya": "pedagojik_formasyon.pdf",
+    "beklenen_sayfa": 6,
+    "dogru_cevap": "Evet, mezuniyet ortalamasına dahil edilir"
+  }
+]

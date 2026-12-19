@@ -30,6 +30,7 @@ BELGE_ADLARI = {
     "muafiyet_intibak": "Ders Muafiyeti ve İntibak İşlemleri Yönergesi",
     "muafiyet_sinavlari": "Yabancı Dil ve Bilgisayar Muafiyet Sınavları Esasları",
     "onceki_ogrenmelerin_taninmasi": "Önceki Öğrenmelerin Tanınması Esasları",
+    "pedagojik_formasyon": "Pedagojik Formasyon Eğitimi Esasları",
     "secmeli_dersler": "Seçmeli Dersler Yönergesi",
     "yaz_okulu": "Yaz Okulu Eğitim Öğretim Yönergesi",
     "lisans_onlisans_egitim_ogretim_sinav": "Ön Lisans ve Lisans Eğitim-Öğretim ve Sınav Yönetmeliği",
