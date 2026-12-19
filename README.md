@@ -79,29 +79,30 @@ Hazır bir RAG çatısı veya vektör veritabanı kullanılmaz; her adım okunab
 
 ## Ne kadar başarılı?
 
-Son ölçüm: 18 Aralık 2026.
+Son ölçüm: 19 Aralık 2026.
 
 | Soru seti | Soru | Doğru sayfa ilk 3'te | Tam doğru cevap | Yanlış cevap |
 |---|---:|---:|---:|---:|
-| Geliştirme | 40 | %92,5 | %80,0 | %10,0 |
-| Kısa ve bozuk yazılmış | 60 | %93,3 | %88,3 | %3,3 |
-| Kilitli test | 80 | %100 | %96,2 | %0 |
+| Geliştirme | 40 | %92,5 | %85,0 | %5,0 |
+| Kısa ve bozuk yazılmış | 60 | %93,3 | %90,0 | %1,7 |
+| Kilitli test | 80 | %100 | %97,5 | %0 |
 | Cevabı belgelerde olmayan | 30 | - | %96,7 | %3,3 |
 
 Kalan cevaplar kısmen doğrudur. Cevabı olmayan sorularda "tam doğru", bilginin belgelerde bulunmadığını söylemek demektir.
 
 Bu sayıları okurken:
 
-- İlk iki seti Gemini'nin cevabı yazmayan bir modeli, son iki seti Claude puanladı. Setler bu yüzden birbiriyle birebir kıyaslanamaz.
-- Son satır, bu 30 soruya bakılarak yapılan düzeltmeden sonraki sonuçtur; öncesinde %76,7 idi. Diğer satırlar düzeltmeden önce ölçüldü.
+- Bütün cevapları Claude okuyarak puanladı; ikinci bir kişi kontrol etmedi. İlk iki seti daha önce Gemini puanlamıştı, bu yüzden eski puanlarla (%80,0 ve %88,3) aradaki fark kesin bir iyileşme sayılmaz.
+- Geliştirme setinde 6 sorunun hazır cevabı belgelerle uyuşmuyor. Bu sorularda belge esas alındı; hazır cevaplara birebir bakılsaydı tam doğru oranı %70,0 olurdu.
+- Son satır, bu 30 soruya bakılarak yapılan düzeltmeden sonraki sonuçtur; öncesinde %76,7 idi. Düzeltmenin yan etkisi, cevabı olan 180 sorunun tamamıyla denendi: 2 soruda sistem, cevabı belgelerde olduğu halde "yer almıyor" dedi.
 - Kilitli set, projenin önceki sürümünde de kullanılmıştı. Yeni sorularda sonuç daha düşük çıkabilir.
-- Tablo 19 belgeyle ölçüldü. 19 Aralık'ta Pedagojik Formasyon Esasları eklendikten sonra arama yeniden ölçüldü, ilk 3 oranları değişmedi. Cevaplar yeniden ölçülmedi.
+- Kısa ve bozuk yazılmış setin 52 cevabı ile son satırdaki 30 cevap 19 belgeyle, diğer cevaplar 20. belge (Pedagojik Formasyon Esasları) eklendikten sonra yazıldı. Arama 20 belgeyle yeniden ölçüldü, ilk 3 oranları değişmedi.
 
-Hatalı cevapların listesi ve önceki sürümle karşılaştırma [asistan/README.md](asistan/README.md#ölçülen-başarı-18-aralık-2026) içinde.
+Hatalı cevapların listesi ve önceki sürümle karşılaştırma [asistan/README.md](asistan/README.md#ölçülen-başarı) içinde.
 
 ## Sınırları
 
-- **Yakın konuda yanılabilir.** Cevap belgelerde yoksa nadiren de olsa bunu söylemek yerine benzer bir kuralı anlatabilir.
+- **Yakın konuda yanılabilir.** Cevap belgelerde yoksa nadiren de olsa bunu söylemek yerine benzer bir kuralı anlatabilir. Tersi de olabilir: belgede olan bir bilgiye "yer almıyor" diyebilir.
 - **Alıntı gerçektir, yorum hatalı olabilir.** Kontrol, cümlenin belgede geçtiğini kanıtlar; doğru yorumlandığını kanıtlamaz. Karar vermeden maddeyi oku.
 - **Yalnızca bu 20 belgeyi bilir.** Akademik takvimi, ücretleri, 2547 sayılı Kanun'u ve bölümlere özel kuralları bilmez.
 - **Sorular Google Gemini'ye gönderilir.** Kişisel bilgi yazma. Sohbet geçmişi yalnızca kendi tarayıcında saklanır.
