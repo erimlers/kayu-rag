@@ -119,6 +119,19 @@ def myp_ac(soru: str) -> str:
     return re.sub(r"\bMYP\b", "mikro yeterlilik programı", soru, flags=re.IGNORECASE)
 
 
+def terim_ekle(soru: str) -> str:
+    """'gano kaç olunca mezun olurum' -> sona 'mezuniyet derecesi' ekler. Yönetmelik mezuniyet ortalamasına
+    'mezuniyet derecesi' diyor; bu terim geçmeyince genel kural (Madde 32) aranırken kaçıyor, ÇAP kuralı öne çıkıyordu."""
+    k = kucult(soru)
+    if re.search(r"\bmezun", k) and re.search(r"ortalama|\ba?g?no\b|\bganom?\b|\bnot\b", k) and "mezuniyet derecesi" not in k:
+        return f"{soru} mezuniyet derecesi"
+    return soru
+
+
+def terimleri_duzelt(soru: str) -> str:
+    return terim_ekle(myp_ac(soru)) if soru else soru
+
+
 # ---------- 3. RRF ----------
 def rrf_birlestir(*listeler: list[tuple[int, float]]) -> list[tuple[int, float]]:
     """Vektör puanı (0-1) ile BM25 puanı (0-40) toplanamaz. Bu yüzden puana değil SIRAYA bakarız:
@@ -170,7 +183,7 @@ def duzey_ayari(soru: str, sonuclar: list[tuple[int, float]]) -> list[tuple[int,
 def asamalar(soru: str, tam_soru: str = "", resmi_soru: str = "") -> dict[str, list[tuple[int, float]]]:
     """tam_soru ve resmi_soru 4. adımda Gemini'den gelir; boşsa yalnızca öğrencinin yazdığı aranır.
     Ölçtük: resmi_soru'yu ayrıca aramak sonucu bozuyor, reranker'a okutmak ise iyileştiriyor."""
-    soru, tam_soru, resmi_soru = myp_ac(soru), myp_ac(tam_soru), myp_ac(resmi_soru)
+    soru, tam_soru, resmi_soru = terimleri_duzelt(soru), terimleri_duzelt(tam_soru), terimleri_duzelt(resmi_soru)
     sorular = list(dict.fromkeys(s for s in (soru, tam_soru) if s))
     vektor = [vektor_ara(s) for s in sorular]
     # Gemini çevirisi kısaltmaları zaten açar; ikinci kez açmak 'ortalama' geçen her maddeyi öne itiyor
